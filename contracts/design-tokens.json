@@ -1,0 +1,31 @@
+{
+  "color": {
+    "light": {
+      "background": "#FFFFFF",
+      "surface": "#F2F6F6",
+      "text": "#17232B",
+      "textMuted": "#5B6770",
+      "primary": "#13303B",
+      "onPrimary": "#FFFFFF",
+      "accent": "#0F766E",
+      "onAccent": "#FFFFFF",
+      "danger": "#B42318"
+    },
+    "dark": {
+      "background": "#0E1A20",
+      "surface": "#16262E",
+      "text": "#E8EEF0",
+      "textMuted": "#A3B1B8",
+      "primary": "#D5E6EA",
+      "onPrimary": "#0E1A20",
+      "accent": "#4FBFB3",
+      "onAccent": "#0E1A20",
+      "danger": "#F97066"
+    }
+  },
+  "space": { "xs": 4, "sm": 8, "md": 16, "lg": 24, "xl": 32 },
+  "radius": { "sm": 4, "md": 8, "lg": 16 },
+  "font": { "family": "Fira Sans", "size": { "sm": 14, "md": 16, "lg": 20, "xl": 28 } },
+  "touchTarget": 44,
+  "breakpoint": { "base": 360, "md": 768, "lg": 1024, "xl": 1440 }
+}

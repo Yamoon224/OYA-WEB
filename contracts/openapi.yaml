@@ -1,0 +1,2437 @@
+openapi: 3.1.0
+info:
+  title: 'Reservation API'
+  version: 1.0.0
+servers:
+  -
+    url: 'http://localhost:8000/api/v1'
+security:
+  -
+    bearer: []
+  -
+    session: []
+paths:
+  /auth/register:
+    post:
+      operationId: register
+      summary: 'Create a client account'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - email
+                - password
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 12
+                phone:
+                  type:
+                    - string
+                    - 'null'
+                marketing_consent:
+                  type: boolean
+      responses:
+        201:
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        default:
+          $ref: '#/components/responses/Problem'
+  /auth/login:
+    post:
+      operationId: login
+      summary: 'Sign in'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+                code:
+                  type:
+                    - string
+                    - 'null'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        default:
+          $ref: '#/components/responses/Problem'
+  /auth/logout:
+    post:
+      operationId: logout
+      summary: 'Sign out'
+      responses:
+        204:
+          description: 'Signed out'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me:
+    get:
+      operationId: me
+      summary: 'Current user'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - user
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+        default:
+          $ref: '#/components/responses/Problem'
+    patch:
+      operationId: updateMe
+      summary: 'Correct my data'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                phone:
+                  type:
+                    - string
+                    - 'null'
+                marketing_consent:
+                  type: boolean
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - user
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+        default:
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: deleteMe
+      summary: 'Delete my account'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - password
+              properties:
+                password:
+                  type: string
+      responses:
+        204:
+          description: Done
+        default:
+          $ref: '#/components/responses/Problem'
+  /resources:
+    get:
+      operationId: listResources
+      summary: 'Published catalogue'
+      security: []
+      parameters:
+        -
+          name: establishment_id
+          in: query
+          required: false
+          schema:
+            type: integer
+        -
+          name: type
+          in: query
+          required: false
+          schema:
+            type: string
+        -
+          name: party_size
+          in: query
+          required: false
+          schema:
+            type: integer
+        -
+          name: per_page
+          in: query
+          required: false
+          schema:
+            type: integer
+        -
+          name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/resources/{id}':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: getResource
+      summary: 'Resource details'
+      security: []
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Resource'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/resources/{id}/availability':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: getAvailability
+      summary: 'Slots or days, taken ones included'
+      security: []
+      parameters:
+        -
+          name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        -
+          name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        -
+          name: party_size
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Slot'
+        default:
+          $ref: '#/components/responses/Problem'
+  /bookings:
+    post:
+      operationId: createBooking
+      summary: 'Book a slot (starts_at) or days (start_date, end_date)'
+      parameters:
+        -
+          name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            maxLength: 100
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - resource_id
+                - party_size
+              properties:
+                resource_id:
+                  type: integer
+                party_size:
+                  type: integer
+                starts_at:
+                  type:
+                    - string
+                    - 'null'
+                  format: date-time
+                start_date:
+                  type:
+                    - string
+                    - 'null'
+                  format: date
+                end_date:
+                  type:
+                    - string
+                    - 'null'
+                  format: date
+      responses:
+        201:
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Booking'
+        200:
+          description: 'Replay of the same key'
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Booking'
+        409:
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/bookings:
+    get:
+      operationId: listMyBookings
+      summary: 'My bookings'
+      parameters:
+        -
+          name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Booking'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/bookings/{id}':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: getMyBooking
+      summary: 'One of my bookings'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Booking'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/bookings/{id}/cancel':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: cancelMyBooking
+      summary: 'Cancel before the deadline'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: []
+              properties:
+                reason:
+                  type: string
+                  maxLength: 500
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Booking'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/bookings/{id}/reschedule':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: rescheduleMyBooking
+      summary: 'Move to another free slot'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: []
+              properties:
+                starts_at:
+                  type:
+                    - string
+                    - 'null'
+                  format: date-time
+                start_date:
+                  type:
+                    - string
+                    - 'null'
+                  format: date
+                end_date:
+                  type:
+                    - string
+                    - 'null'
+                  format: date
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Booking'
+        default:
+          $ref: '#/components/responses/Problem'
+  /admin/bookings:
+    get:
+      operationId: adminListBookings
+      summary: 'Bookings of my establishments'
+      parameters:
+        -
+          name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/BookingStatus'
+        -
+          name: establishment_id
+          in: query
+          required: false
+          schema:
+            type: integer
+        -
+          name: resource_id
+          in: query
+          required: false
+          schema:
+            type: integer
+        -
+          name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+        -
+          name: to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+        -
+          name: search
+          in: query
+          required: false
+          schema:
+            type: string
+        -
+          name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+        -
+          name: per_page
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Booking'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: adminCreateBooking
+      summary: 'Manual entry (phone, counter)'
+      parameters:
+        -
+          name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            maxLength: 100
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - resource_id
+                - party_size
+              properties:
+                resource_id:
+                  type: integer
+                party_size:
+                  type: integer
+                client_id:
+                  type:
+                    - integer
+                    - 'null'
+                customer_name:
+                  type:
+                    - string
+                    - 'null'
+                customer_phone:
+                  type:
+                    - string
+                    - 'null'
+                starts_at:
+                  type:
+                    - string
+                    - 'null'
+                  format: date-time
+                start_date:
+                  type:
+                    - string
+                    - 'null'
+                  format: date
+                end_date:
+                  type:
+                    - string
+                    - 'null'
+                  format: date
+      responses:
+        201:
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Booking'
+        200:
+          description: 'Replay of the same key'
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Booking'
+        409:
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/admin/bookings/{id}':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: adminGetBooking
+      summary: 'Booking details'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Booking'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/admin/bookings/{id}/confirm':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: confirmBooking
+      summary: 'Confirm a pending request'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Booking'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/admin/bookings/{id}/reject':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: rejectBooking
+      summary: 'Refuse with a reason'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - reason
+              properties:
+                reason:
+                  type: string
+                  maxLength: 500
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Booking'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/admin/bookings/{id}/cancel':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: adminCancelBooking
+      summary: 'Cancel with a reason'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - reason
+              properties:
+                reason:
+                  type: string
+                  maxLength: 500
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Booking'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/admin/bookings/{id}/reschedule':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: adminRescheduleBooking
+      summary: 'Reschedule with a reason'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - reason
+              properties:
+                starts_at:
+                  type:
+                    - string
+                    - 'null'
+                  format: date-time
+                start_date:
+                  type:
+                    - string
+                    - 'null'
+                  format: date
+                end_date:
+                  type:
+                    - string
+                    - 'null'
+                  format: date
+                reason:
+                  type: string
+                  maxLength: 500
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Booking'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/admin/bookings/{id}/complete':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: completeBooking
+      summary: 'Mark as completed'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Booking'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/admin/bookings/{id}/no-show':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: markNoShow
+      summary: 'Mark the client as absent'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Booking'
+        default:
+          $ref: '#/components/responses/Problem'
+  /admin/audit-logs:
+    get:
+      operationId: listAuditLogs
+      summary: 'Audit journal (administrator)'
+      parameters:
+        -
+          name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AuditEntry'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        default:
+          $ref: '#/components/responses/Problem'
+  /auth/forgot-password:
+    post:
+      operationId: forgotPassword
+      summary: 'Send a reset link'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+              properties:
+                email:
+                  type: string
+      responses:
+        204:
+          description: Done
+        default:
+          $ref: '#/components/responses/Problem'
+  /auth/reset-password:
+    post:
+      operationId: resetPassword
+      summary: 'Choose a new password'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - token
+                - password
+              properties:
+                email:
+                  type: string
+                token:
+                  type: string
+                password:
+                  type: string
+      responses:
+        204:
+          description: Done
+        default:
+          $ref: '#/components/responses/Problem'
+  '/auth/verify-email/{id}/{hash}':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      -
+        name: hash
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: verifyEmail
+      summary: 'Link sent by e-mail'
+      security: []
+      responses:
+        302:
+          description: 'Redirects to the web site'
+        default:
+          $ref: '#/components/responses/Problem'
+  /auth/email/resend:
+    post:
+      operationId: resendVerification
+      summary: 'Send the verification link again'
+      responses:
+        204:
+          description: Done
+        default:
+          $ref: '#/components/responses/Problem'
+  /auth/two-factor/setup:
+    post:
+      operationId: setupTwoFactor
+      summary: 'Get a TOTP secret'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - secret
+                  - otpauth_url
+                properties:
+                  secret:
+                    type: string
+                  otpauth_url:
+                    type: string
+        default:
+          $ref: '#/components/responses/Problem'
+  /auth/two-factor/confirm:
+    post:
+      operationId: confirmTwoFactor
+      summary: 'Enable two factor authentication'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - code
+              properties:
+                code:
+                  type: string
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - recovery_codes
+                properties:
+                  recovery_codes:
+                    type: array
+                    items:
+                      type: string
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/password:
+    put:
+      operationId: changePassword
+      summary: 'Change my password'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - current_password
+                - password
+              properties:
+                current_password:
+                  type: string
+                password:
+                  type: string
+      responses:
+        204:
+          description: Done
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/export:
+    get:
+      operationId: exportMe
+      summary: 'Export my data'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/devices:
+    post:
+      operationId: registerDevice
+      summary: 'Register for push'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - token
+                - platform
+              properties:
+                token:
+                  type: string
+                platform:
+                  type: string
+                  enum:
+                    - android
+                    - ios
+      responses:
+        204:
+          description: Done
+        default:
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: removeDevice
+      summary: 'Stop push on this device'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - token
+              properties:
+                token:
+                  type: string
+      responses:
+        204:
+          description: Done
+        default:
+          $ref: '#/components/responses/Problem'
+  /me/notification-preferences:
+    get:
+      operationId: getPreferences
+      summary: 'My notification settings'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Preferences'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: savePreferences
+      summary: 'Change notification settings'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Preferences'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Preferences'
+        default:
+          $ref: '#/components/responses/Problem'
+  /filters:
+    get:
+      operationId: getFilters
+      summary: 'Establishments and types'
+      security: []
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                      - establishments
+                      - types
+                    properties:
+                      establishments: { type: array, items: { $ref: '#/components/schemas/Establishment' } }
+                      types: { type: array, items: { type: string } }
+        default:
+          $ref: '#/components/responses/Problem'
+  /search:
+    get:
+      operationId: search
+      summary: 'Resources free on a date'
+      security: []
+      parameters:
+        -
+          name: date
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        -
+          name: party_size
+          in: query
+          required: false
+          schema:
+            type: integer
+        -
+          name: establishment_id
+          in: query
+          required: false
+          schema:
+            type: integer
+        -
+          name: type
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required: [resource_id, available_slots]
+                      properties: { resource_id: { type: integer }, available_slots: { type: integer } }
+        default:
+          $ref: '#/components/responses/Problem'
+  /admin/users:
+    get:
+      operationId: listStaff
+      summary: 'Internal users'
+      parameters:
+        -
+          name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/User'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createStaff
+      summary: 'Invite an internal user'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - email
+                - role
+                - establishment_ids
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                role:
+                  type: string
+                  enum:
+                    - agent
+                    - manager
+                    - admin
+                establishment_ids:
+                  type: array
+                  items:
+                    type: integer
+      responses:
+        201:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/admin/users/{id}':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    patch:
+      operationId: updateStaff
+      summary: 'Change role, establishments or disable'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - role
+                - establishment_ids
+                - disabled
+              properties:
+                role:
+                  type: string
+                  enum:
+                    - agent
+                    - manager
+                    - admin
+                establishment_ids:
+                  type: array
+                  items:
+                    type: integer
+                disabled:
+                  type: boolean
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/User'
+        default:
+          $ref: '#/components/responses/Problem'
+  /admin/establishments:
+    get:
+      operationId: adminListEstablishments
+      summary: 'My establishments'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Establishment'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createEstablishment
+      summary: 'Create (administrator)'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - timezone
+              properties:
+                name:
+                  type: string
+                address:
+                  type:
+                    - string
+                    - 'null'
+                timezone:
+                  type: string
+                email:
+                  type:
+                    - string
+                    - 'null'
+                phone:
+                  type:
+                    - string
+                    - 'null'
+      responses:
+        201:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Establishment'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/admin/establishments/{id}':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    put:
+      operationId: updateEstablishment
+      summary: Update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - timezone
+              properties:
+                name:
+                  type: string
+                address:
+                  type:
+                    - string
+                    - 'null'
+                timezone:
+                  type: string
+                email:
+                  type:
+                    - string
+                    - 'null'
+                phone:
+                  type:
+                    - string
+                    - 'null'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Establishment'
+        default:
+          $ref: '#/components/responses/Problem'
+  /admin/resources:
+    get:
+      operationId: adminListResources
+      summary: 'Resources of my establishments'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminResource'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createResource
+      summary: Create
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResourceInput'
+      responses:
+        201:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/AdminResource'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/admin/resources/{id}':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: adminGetResource
+      summary: Resource
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/AdminResource'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: updateResource
+      summary: Update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResourceInput'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/AdminResource'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/admin/resources/{id}/photos':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: addPhoto
+      summary: 'Upload a photo'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - photo
+              properties:
+                photo:
+                  type: string
+                  format: binary
+      responses:
+        201:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Photo'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/admin/resources/{id}/photos/{photo}':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      -
+        name: photo
+        in: path
+        required: true
+        schema:
+          type: integer
+    delete:
+      operationId: deletePhoto
+      summary: 'Remove a photo'
+      responses:
+        204:
+          description: Done
+        default:
+          $ref: '#/components/responses/Problem'
+  '/admin/resources/{id}/schedule':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: getSchedule
+      summary: 'Weekly opening hours'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Window'
+        default:
+          $ref: '#/components/responses/Problem'
+    put:
+      operationId: saveSchedule
+      summary: 'Replace opening hours'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - windows
+              properties:
+                windows:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Window'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Window'
+        default:
+          $ref: '#/components/responses/Problem'
+  /admin/closures:
+    get:
+      operationId: listClosures
+      summary: 'Upcoming closures'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Closure'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      operationId: createClosure
+      summary: 'Close a resource or an establishment'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - establishment_id
+                - starts_at
+                - ends_at
+              properties:
+                establishment_id:
+                  type: integer
+                resource_id:
+                  type:
+                    - integer
+                    - 'null'
+                starts_at:
+                  type: string
+                  format: date-time
+                ends_at:
+                  type: string
+                  format: date-time
+                reason:
+                  type:
+                    - string
+                    - 'null'
+                acknowledge:
+                  type: boolean
+      responses:
+        201:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    required:
+                      - id
+                      - affected
+                    properties:
+                      id: { type: integer }
+                      affected: { type: array, items: { $ref: '#/components/schemas/AffectedBooking' } }
+        409:
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/admin/closures/{id}':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    delete:
+      operationId: deleteClosure
+      summary: Reopen
+      responses:
+        204:
+          description: Done
+        default:
+          $ref: '#/components/responses/Problem'
+  /admin/reports/occupancy:
+    get:
+      operationId: occupancyReport
+      summary: 'Figures per resource'
+      parameters:
+        -
+          name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        -
+          name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        -
+          name: establishment_id
+          in: query
+          required: false
+          schema:
+            type: integer
+        -
+          name: format
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - json
+              - csv
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/OccupancyRow'
+        default:
+          $ref: '#/components/responses/Problem'
+  /admin/notification-templates:
+    get:
+      operationId: listTemplates
+      summary: 'Notification texts'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Template'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/admin/notification-templates/{key}':
+    parameters:
+      -
+        name: key
+        in: path
+        required: true
+        schema:
+          type: string
+    put:
+      operationId: saveTemplate
+      summary: 'Customise a text'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - subject
+                - body
+              properties:
+                subject:
+                  type: string
+                body:
+                  type: string
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Template'
+        default:
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: resetTemplate
+      summary: 'Back to the default text'
+      responses:
+        204:
+          description: Done
+        default:
+          $ref: '#/components/responses/Problem'
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+    session:
+      type: apiKey
+      in: cookie
+      name: reservation-session
+  responses:
+    Problem:
+      description: 'Error (RFC 9457)'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    PageMeta:
+      type: object
+      required:
+        - page
+        - per_page
+        - total
+      properties:
+        page:
+          type: integer
+        per_page:
+          type: integer
+        total:
+          type: integer
+    User:
+      type: object
+      required:
+        - id
+        - name
+        - email
+        - phone
+        - role
+        - email_verified
+        - two_factor_enabled
+        - marketing_consent
+        - disabled
+        - establishment_ids
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type:
+            - string
+            - 'null'
+        role:
+          type: string
+          enum:
+            - client
+            - agent
+            - manager
+            - admin
+        email_verified:
+          type: boolean
+        two_factor_enabled:
+          type: boolean
+        marketing_consent:
+          type: boolean
+        disabled:
+          type: boolean
+        establishment_ids:
+          type: array
+          items:
+            type: integer
+    Session:
+      type: object
+      required:
+        - user
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        token:
+          type: string
+          description: 'Mobile only. Browsers get a session cookie.'
+    Resource:
+      type: object
+      required:
+        - id
+        - name
+        - type
+        - description
+        - mode
+        - capacity
+        - duration_minutes
+        - price
+        - auto_confirm
+        - cancellation_hours
+        - establishment
+        - photos
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+        description:
+          type:
+            - string
+            - 'null'
+        mode:
+          type: string
+          enum:
+            - slot
+            - period
+        capacity:
+          type: integer
+        duration_minutes:
+          type: integer
+        price:
+          type: object
+          required:
+            - amount
+            - currency
+          properties:
+            amount:
+              type: integer
+              description: 'Minor currency unit'
+            currency:
+              type: string
+        auto_confirm:
+          type: boolean
+        cancellation_hours:
+          type: integer
+        establishment:
+          $ref: '#/components/schemas/Establishment'
+        photos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Photo'
+    Slot:
+      type: object
+      required:
+        - starts_at
+        - ends_at
+        - available
+        - remaining
+      properties:
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        available:
+          type: boolean
+        remaining:
+          type: integer
+    BookingStatus:
+      type: string
+      enum:
+        - pending
+        - confirmed
+        - completed
+        - no_show
+        - cancelled
+        - rejected
+        - expired
+    Booking:
+      type: object
+      required:
+        - id
+        - number
+        - status
+        - resource
+        - establishment_id
+        - timezone
+        - starts_at
+        - ends_at
+        - party_size
+        - price
+        - cancellation_hours
+      properties:
+        id:
+          type: integer
+        number:
+          type: string
+        status:
+          $ref: '#/components/schemas/BookingStatus'
+        resource:
+          type: object
+          required:
+            - id
+            - name
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        establishment_id:
+          type: integer
+        timezone:
+          type: string
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        expires_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        party_size:
+          type: integer
+        price:
+          type: object
+          required:
+            - amount
+            - currency
+          properties:
+            amount:
+              type: integer
+              description: 'Minor currency unit'
+            currency:
+              type: string
+        cancellation_hours:
+          type: integer
+        client_name:
+          type:
+            - string
+            - "null"
+        client_email:
+          type:
+            - string
+            - "null"
+        client_id:
+          type:
+            - integer
+            - 'null'
+        customer_name:
+          type:
+            - string
+            - 'null'
+        customer_phone:
+          type:
+            - string
+            - 'null'
+    Problem:
+      type: object
+      required:
+        - type
+        - title
+        - status
+        - code
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+        errors:
+          type: object
+        affected:
+          type: array
+          items:
+            $ref: '#/components/schemas/AffectedBooking'
+    Photo:
+      type: object
+      required:
+        - id
+        - url
+      properties:
+        id:
+          type: integer
+        url:
+          type: string
+    Establishment:
+      type: object
+      required:
+        - id
+        - name
+        - address
+        - timezone
+        - email
+        - phone
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        address:
+          type:
+            - string
+            - 'null'
+        timezone:
+          type: string
+        email:
+          type:
+            - string
+            - 'null'
+        phone:
+          type:
+            - string
+            - 'null'
+    ResourceInput:
+      type: object
+      required:
+        - establishment_id
+        - name
+        - type
+        - mode
+        - capacity
+        - is_exclusive
+        - duration_minutes
+        - buffer_minutes
+        - price_amount
+        - currency
+        - auto_confirm
+        - min_notice_minutes
+        - max_horizon_days
+        - cancellation_hours
+        - published
+      properties:
+        establishment_id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+        description:
+          type:
+            - string
+            - 'null'
+        mode:
+          type: string
+          enum:
+            - slot
+            - period
+        capacity:
+          type: integer
+        is_exclusive:
+          type: boolean
+        duration_minutes:
+          type: integer
+        buffer_minutes:
+          type: integer
+        price_amount:
+          type: integer
+        currency:
+          type: string
+        auto_confirm:
+          type: boolean
+        min_notice_minutes:
+          type: integer
+        max_horizon_days:
+          type: integer
+        cancellation_hours:
+          type: integer
+        published:
+          type: boolean
+    AdminResource:
+      allOf:
+        -
+          $ref: '#/components/schemas/Resource'
+        -
+          type: object
+          required:
+            - establishment_id
+            - is_exclusive
+            - buffer_minutes
+            - min_notice_minutes
+            - max_horizon_days
+            - published
+          properties:
+            establishment_id:
+              type: integer
+            is_exclusive:
+              type: boolean
+            buffer_minutes:
+              type: integer
+            min_notice_minutes:
+              type: integer
+            max_horizon_days:
+              type: integer
+            published:
+              type: boolean
+    Window:
+      type: object
+      required:
+        - weekday
+        - opens_at_minute
+        - closes_at_minute
+      properties:
+        weekday:
+          type: integer
+        opens_at_minute:
+          type: integer
+        closes_at_minute:
+          type: integer
+    Closure:
+      type: object
+      required:
+        - id
+        - establishment_id
+        - resource_id
+        - starts_at
+        - ends_at
+        - reason
+      properties:
+        id:
+          type: integer
+        establishment_id:
+          type: integer
+        resource_id:
+          type:
+            - integer
+            - 'null'
+        starts_at:
+          type: string
+          format: date-time
+        ends_at:
+          type: string
+          format: date-time
+        reason:
+          type:
+            - string
+            - 'null'
+    AffectedBooking:
+      type: object
+      required:
+        - id
+        - number
+        - resource_name
+        - starts_at
+        - status
+      properties:
+        id:
+          type: integer
+        number:
+          type: string
+        resource_name:
+          type: string
+        starts_at:
+          type: string
+          format: date-time
+        status:
+          type: string
+    Preferences:
+      type: object
+      required:
+        - push
+        - reminders
+      properties:
+        push:
+          type: boolean
+        reminders:
+          type: boolean
+    Template:
+      type: object
+      required:
+        - key
+        - subject
+        - body
+        - customized
+      properties:
+        key:
+          type: string
+        subject:
+          type: string
+        body:
+          type: string
+        customized:
+          type: boolean
+    OccupancyRow:
+      type: object
+      required:
+        - resource_id
+        - resource_name
+        - establishment_id
+        - bookings
+        - cancelled
+        - no_show
+        - booked_minutes
+        - open_minutes
+        - occupancy_rate
+        - revenue
+        - currency
+      properties:
+        resource_id:
+          type: integer
+        resource_name:
+          type: string
+        establishment_id:
+          type: integer
+        bookings:
+          type: integer
+        cancelled:
+          type: integer
+        no_show:
+          type: integer
+        booked_minutes:
+          type: integer
+        open_minutes:
+          type: integer
+        occupancy_rate:
+          type:
+            - number
+            - 'null'
+        revenue:
+          type: integer
+        currency:
+          type: string
+    AuditEntry:
+      type: object
+      required:
+        - id
+        - actor_id
+        - action
+        - subject_type
+        - subject_id
+        - context
+        - ip_address
+        - created_at
+      properties:
+        id:
+          type: integer
+        actor_id:
+          type:
+            - integer
+            - 'null'
+        action:
+          type: string
+        subject_type:
+          type: string
+        subject_id:
+          type: integer
+        context:
+          type:
+            - string
+            - 'null'
+        ip_address:
+          type:
+            - string
+            - 'null'
+        created_at:
+          type: string

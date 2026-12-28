@@ -1,0 +1,14 @@
+.next
+node_modules
+lib/api/schema.d.ts
+next-env.d.ts
+playwright-report
+test-results
+package-lock.json
+
+coverage
+test-results
+playwright-report
+
+# Copy of the contract, kept as received.
+contracts
