@@ -22,7 +22,7 @@ export async function book(page: Page, resource: RegExp = /Salle Baobab/): Promi
     .and(page.locator(':enabled'))
     .first()
     .click();
-  await page.getByRole('button', { name: 'Continuer' }).click();
+  await page.getByRole('button', { name: 'Réserver' }).click();
   await page.getByRole('button', { name: 'Continuer' }).click();
   await page.getByRole('button', { name: 'Réserver' }).click();
   await expect(page.getByRole('heading', { name: 'Votre demande est envoyée' })).toBeVisible();

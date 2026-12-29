@@ -26,7 +26,7 @@ test('a client books a slot, reception confirms it, the client sees it confirmed
     .and(page.locator(':enabled'))
     .first()
     .click();
-  await page.getByRole('button', { name: 'Continuer' }).click();
+  await page.getByRole('button', { name: 'Réserver' }).click();
 
   await page.getByRole('link', { name: 'Se connecter' }).click();
   await page.getByLabel('Adresse e-mail').fill('client@example.com');

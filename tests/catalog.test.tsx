@@ -126,7 +126,7 @@ describe('choosing a slot', () => {
     const { user } = open(<ResourceView id="3" />);
 
     expect(await screen.findByRole('button', { name: '10:00, indisponible' })).toBeDisabled();
-    const proceed = screen.getByRole('button', { name: 'Continuer' });
+    const proceed = screen.getByRole('button', { name: 'Réserver' });
     expect(proceed).toBeDisabled();
 
     await user.click(screen.getByRole('button', { name: '09:00' }));
@@ -155,7 +155,7 @@ describe('choosing a slot', () => {
     answer('get', '/resources/3/availability', { data: [slot(0), slot(1)] });
     const { user } = open(<ResourceView id="3" />);
 
-    const proceed = await screen.findByRole('button', { name: 'Continuer' });
+    const proceed = await screen.findByRole('button', { name: 'Réserver' });
     await waitFor(() => expect(proceed).toBeEnabled());
     await user.click(proceed);
 
