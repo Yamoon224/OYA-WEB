@@ -10,6 +10,18 @@ export interface SearchFilters {
   type?: string;
 }
 
+/** The largest page the API serves. */
+const PAGE_SIZE = 50;
+
+/** The whole catalogue for these criteria, page by page. */
+async function allResources(query: { party_size: number; establishment_id?: number; type?: string }) {
+  const page = async (number: number) =>
+    (await unwrap(api.GET('/resources', { params: { query: { ...query, per_page: PAGE_SIZE, page: number } } }))).data;
+  const all = await page(1);
+  for (let number = 2; all.length === PAGE_SIZE * (number - 1); number++) all.push(...(await page(number)));
+  return all;
+}
+
 export function useFilters() {
   return useQuery({
     queryKey: ['filters'],
@@ -25,7 +37,7 @@ export function useSearch(filters: SearchFilters) {
     placeholderData: keepPreviousData,
     queryFn: async () => {
       const common = { party_size: filters.partySize, establishment_id: filters.establishmentId, type: filters.type };
-      const catalogue = (await unwrap(api.GET('/resources', { params: { query: { ...common, per_page: 50 } } }))).data;
+      const catalogue = await allResources(common);
       if (!filters.date) return catalogue.map((resource) => ({ resource, freeSlots: null as number | null }));
 
       const free = (await unwrap(api.GET('/search', { params: { query: { ...common, date: filters.date } } }))).data;
