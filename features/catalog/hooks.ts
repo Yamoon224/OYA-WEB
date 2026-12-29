@@ -6,7 +6,7 @@ import { api, unwrap } from '@/lib/api/client';
 export interface SearchFilters {
   date: string;
   partySize: number;
-  establishmentId?: number;
+  establishmentId?: string;
   type?: string;
 }
 
@@ -14,7 +14,7 @@ export interface SearchFilters {
 const PAGE_SIZE = 50;
 
 /** The whole catalogue for these criteria, page by page. */
-async function allResources(query: { party_size: number; establishment_id?: number; type?: string }) {
+async function allResources(query: { party_size: number; establishment_id?: string; type?: string }) {
   const page = async (number: number) =>
     (await unwrap(api.GET('/resources', { params: { query: { ...query, per_page: PAGE_SIZE, page: number } } }))).data;
   const all = await page(1);
@@ -49,14 +49,14 @@ export function useSearch(filters: SearchFilters) {
   });
 }
 
-export function useResource(id: number) {
+export function useResource(id: string) {
   return useQuery({
     queryKey: ['resource', id],
     queryFn: async () => (await unwrap(api.GET('/resources/{id}', { params: { path: { id } } }))).data,
   });
 }
 
-export function useAvailability(id: number, from: string, to: string, partySize: number) {
+export function useAvailability(id: string, from: string, to: string, partySize: number) {
   return useQuery({
     queryKey: ['availability', id, from, to, partySize],
     enabled: from !== '' && to >= from,

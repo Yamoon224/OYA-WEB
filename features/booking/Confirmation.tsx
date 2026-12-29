@@ -7,7 +7,7 @@ import { t } from '@/lib/i18n';
 import { useBooking } from './hooks';
 import { downloadIcs } from './ics';
 
-export function Confirmation({ id }: { id: number }) {
+export function Confirmation({ id }: { id: string }) {
   const booking = useBooking(id);
 
   if (booking.isPending) return <Loading />;

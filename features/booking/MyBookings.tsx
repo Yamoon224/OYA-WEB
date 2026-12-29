@@ -120,7 +120,7 @@ function Item({ booking, active }: { booking: Booking; active: boolean }) {
 }
 
 /** CL-09: moving online is only offered for resources confirmed automatically. */
-function RescheduleButton({ resourceId, onClick }: { resourceId: number; onClick: () => void }) {
+function RescheduleButton({ resourceId, onClick }: { resourceId: string; onClick: () => void }) {
   const resource = useResource(resourceId);
   if (!resource.data?.auto_confirm) return null;
 

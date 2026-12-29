@@ -58,7 +58,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       }
       await page.goto('/ressources');
       await page.getByRole('link', { name: /Salle Baobab/ }).click();
-      await page.waitForURL(/ressources\/\d+/);
+      await page.waitForURL(/ressources\/[0-9a-f-]{36}/);
       found.push(...(await audit(page, page.url())));
 
       await signIn(page, '/connexion', 'client@example.com');
@@ -77,7 +77,6 @@ for (const colorScheme of ['light', 'dark'] as const) {
         'planning',
         'saisie',
         'ressources',
-        'ressources/1',
         'fermetures',
         'statistiques',
         'etablissements',
@@ -86,6 +85,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
         'parametres',
       ];
       for (const path of pages) found.push(...(await audit(staff, `${backoffice}/${path}`)));
+      await staff.goto(`${backoffice}/ressources`);
+      const resource = await staff.getByRole('link', { name: /Salle Baobab/ }).getAttribute('href');
+      found.push(...(await audit(staff, `${backoffice}${resource}`)));
 
       expect(found).toEqual([]);
     });

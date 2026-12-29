@@ -1,6 +1,6 @@
 /** The selection survives a detour through login or registration (CL-05). */
 export interface Draft {
-  resourceId: number;
+  resourceId: string;
   resourceName: string;
   timeZone: string;
   partySize: number;

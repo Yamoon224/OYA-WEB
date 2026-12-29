@@ -4,14 +4,14 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { Resource } from '@/lib/api/types';
 import { fill, t } from '@/lib/i18n';
 
-/** A cover and up to four thumbnails; every photo opens full screen. */
+/** A large cover and two photos beside it; every photo opens full screen. */
 export function Gallery({ resource }: { resource: Resource }) {
   const { photos } = resource;
   const [open, setOpen] = useState<number | null>(null);
 
   if (photos.length === 0) return null;
-  const shown = photos.slice(0, photos.length >= 5 ? 5 : photos.length >= 3 ? 3 : 1);
-  const layout = shown.length === 5 ? 'sm:grid-cols-4' : shown.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-1';
+  const shown = photos.slice(0, photos.length >= 3 ? 3 : 1);
+  const layout = shown.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-1';
 
   return (
     <div className="relative">

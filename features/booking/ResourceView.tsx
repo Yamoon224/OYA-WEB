@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button, buttonClass, Card, Failure, Field, Loading, Notice } from '@/components/ui';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import type { Resource, Slot } from '@/lib/api/types';
 import { addDays, formatDate, formatPrice, formatTime, today } from '@/lib/format';
 import { fill, t } from '@/lib/i18n';
@@ -16,7 +17,7 @@ import { saveDraft } from './draft';
 import { Gallery } from './Gallery';
 import { Immersive } from './Immersive';
 
-export function ResourceView({ id }: { id: number }) {
+export function ResourceView({ id }: { id: string }) {
   const resource = useResource(id);
 
   if (resource.isPending) return <Loading />;
@@ -25,53 +26,53 @@ export function ResourceView({ id }: { id: number }) {
   return <Details resource={resource.data} />;
 }
 
-const icons = {
-  people: 'M16 19v-1a4 4 0 0 0-8 0v1M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6',
-  clock: 'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0',
-  calendar: 'M4 6h16v14H4zM4 10h16M8 4v4M16 4v4',
-  refresh: 'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5',
-  check: 'M5 13l4 4L19 7',
-  wallet: 'M3 7h18v12H3zM3 11h18M16 15h2',
-};
-
-function Fact({
-  icon,
-  tone,
-  title,
-  children,
-}: {
-  icon: keyof typeof icons;
-  tone: string;
-  title: string;
-  children: ReactNode;
-}) {
+function Highlight({ icon, title, children }: { icon: IconName; title: string; children: ReactNode }) {
   return (
-    <li className="flex gap-3 rounded-2xl border border-muted/15 bg-background p-4 shadow-card">
-      <span aria-hidden className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${tone}`}>
-        <svg
-          viewBox="0 0 24 24"
-          className="size-5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d={icons[icon]} />
-        </svg>
-      </span>
+    <li className="flex items-start gap-4">
+      <Icon name={icon} className="mt-0.5 size-7 text-accent" />
       <span>
         <span className="block font-bold">{title}</span>
-        <span className="block text-sm text-muted">{children}</span>
+        <span className="block text-muted">{children}</span>
       </span>
     </li>
   );
 }
 
+const section = 'space-y-4 border-t border-muted/20 pt-8';
+
+/** Long descriptions are folded so that what follows stays within reach. */
+function Description({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const long = text.length > 220;
+
+  return (
+    <section className={section}>
+      <h2 className="text-xl font-bold">{t.resource.about}</h2>
+      <p className={`max-w-prose whitespace-pre-line ${long && !open ? 'line-clamp-4' : ''}`}>{text}</p>
+      {long && (
+        <button
+          type="button"
+          className="min-h-11 font-bold text-accent"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? t.resource.readLess : t.resource.readMore}
+        </button>
+      )}
+    </section>
+  );
+}
+
 function Details({ resource }: { resource: Resource }) {
   const slot = resource.mode === 'slot';
-  const { establishment } = resource;
+  const { establishment, amenities, bedrooms } = resource;
   const unit = slot ? t.resource.perSlot : t.resource.perDay;
+  const type = t.resource.types[resource.type as keyof typeof t.resource.types] ?? resource.type;
+  const summary = [
+    `${resource.capacity} ${resource.capacity > 1 ? t.resource.people : t.resource.person}`,
+    bedrooms.length > 0 && `${bedrooms.length} ${bedrooms.length > 1 ? t.resource.bedrooms : t.resource.bedroom}`,
+    slot ? fill(t.resource.minutes, { minutes: resource.duration_minutes }) : t.resource.byDay,
+  ].filter(Boolean);
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -97,50 +98,66 @@ function Details({ resource }: { resource: Resource }) {
               <FavoriteButton resource={resource} />
             </div>
           </div>
-          <p className="text-muted">
-            {establishment.name}
-            {establishment.address ? `, ${establishment.address}` : ''}
-          </p>
         </header>
         <Gallery resource={resource} />
         <Immersive resource={resource} />
       </div>
       <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1fr_26rem]">
         <div className="space-y-8">
-          {resource.description && (
-            <section className="space-y-2">
-              <h2 className="text-xl font-bold">{t.resource.about}</h2>
-              <p className="max-w-prose whitespace-pre-line">{resource.description}</p>
-            </section>
-          )}
-          <section className="space-y-3">
-            <h2 className="text-xl font-bold">{t.resource.goodToKnow}</h2>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              <Fact icon="people" tone="bg-info/10 text-info" title={t.resource.capacity}>
-                {resource.capacity} {resource.capacity > 1 ? t.resource.people : t.resource.person}
-              </Fact>
-              {slot ? (
-                <Fact icon="clock" tone="bg-secondary/10 text-secondary" title={t.resource.duration}>
-                  {fill(t.resource.minutes, { minutes: resource.duration_minutes })}
-                </Fact>
-              ) : (
-                <Fact icon="calendar" tone="bg-secondary/10 text-secondary" title={t.resource.duration}>
-                  {t.resource.byDay}
-                </Fact>
-              )}
-              <Fact icon="refresh" tone="bg-success/10 text-success" title={t.resource.freeCancellation}>
+          <section className="space-y-1">
+            <h2 className="text-2xl font-bold">
+              {type} · {establishment.name}
+            </h2>
+            {establishment.address && <p>{establishment.address}</p>}
+            <p className="text-muted">{summary.join(' · ')}</p>
+          </section>
+          <section className={section}>
+            <h2 className="sr-only">{t.resource.highlights}</h2>
+            <ul className="space-y-5">
+              <Highlight icon="refresh" title={t.resource.freeCancellation}>
                 {fill(t.resource.conditions, { hours: resource.cancellation_hours })}
-              </Fact>
-              <Fact icon="check" tone="bg-highlight/10 text-highlight" title={t.resource.confirmation}>
+              </Highlight>
+              <Highlight icon="check" title={t.resource.confirmation}>
                 {resource.auto_confirm ? t.resource.automatic : t.resource.manual}
-              </Fact>
-              <Fact icon="wallet" tone="bg-accent/10 text-accent" title={t.booking.payment}>
+              </Highlight>
+              <Highlight icon="wallet" title={t.booking.payment}>
                 {t.resource.noOnlinePayment}
-              </Fact>
+              </Highlight>
             </ul>
           </section>
+          {resource.description && <Description text={resource.description} />}
+          {bedrooms.length > 0 && (
+            <section className={section}>
+              <h2 className="text-xl font-bold">{t.resource.sleeping}</h2>
+              <ul className="grid gap-4 sm:grid-cols-2">
+                {bedrooms.map((bedroom, index) => (
+                  <li
+                    key={index}
+                    className="space-y-2 rounded-2xl border border-muted/20 bg-background p-5 shadow-card"
+                  >
+                    <Icon name="bed" className="size-7 text-secondary" />
+                    <p className="font-bold">{bedroom.name}</p>
+                    <p className="text-muted">{bedroom.beds}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {amenities.length > 0 && (
+            <section className={section}>
+              <h2 className="text-xl font-bold">{t.resource.offers}</h2>
+              <ul className="grid gap-4 sm:grid-cols-2">
+                {amenities.map((amenity) => (
+                  <li key={amenity} className="flex items-center gap-4">
+                    <Icon name={amenity} className="size-6 text-secondary" />
+                    {t.resource.amenities[amenity]}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {(establishment.phone || establishment.email) && (
-            <section className="space-y-1">
+            <section className={section}>
               <h2 className="text-xl font-bold">{t.resource.contact}</h2>
               {establishment.phone && <p>{establishment.phone}</p>}
               {establishment.email && <p>{establishment.email}</p>}
@@ -325,7 +342,7 @@ function Selection({ resource }: { resource: Resource }) {
         </dl>
       )}
       <Button className="w-full rounded-full! text-lg" disabled={!ready} onClick={proceed}>
-        {t.common.continue}
+        {t.resource.book}
       </Button>
       <p className="text-center text-sm text-muted">{t.resource.noOnlinePayment}</p>
     </>

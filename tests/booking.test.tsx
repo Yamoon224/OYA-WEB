@@ -8,7 +8,7 @@ import { account, answer, booking, open, resource, router, sent, slot } from './
 
 const draft = () =>
   saveDraft({
-    resourceId: 3,
+    resourceId: '3',
     resourceName: 'Salle Baobab',
     timeZone: 'Africa/Abidjan',
     partySize: 2,
@@ -34,7 +34,7 @@ describe('booking tunnel', () => {
     draft();
     const key = loadDraft()?.key;
     answer('get', '/me', { user: account });
-    answer('post', '/bookings', { data: booking(8, 'pending') }, 201);
+    answer('post', '/bookings', { data: booking('8', 'pending') }, 201);
     const { user } = open(<Tunnel />);
 
     await user.click(await screen.findByRole('button', { name: 'Continuer' }));
@@ -78,11 +78,11 @@ describe('booking tunnel', () => {
   });
 
   it('shows the reference and the calendar export once booked', async () => {
-    answer('get', '/bookings/8', { data: booking(8, 'pending') });
+    answer('get', '/bookings/8', { data: booking('8', 'pending') });
     URL.createObjectURL = vi.fn(() => 'blob:x');
     URL.revokeObjectURL = vi.fn();
     const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-    const { user } = open(<Confirmation id={8} />);
+    const { user } = open(<Confirmation id="8" />);
 
     expect(await screen.findByRole('heading', { name: 'Votre demande est envoyée' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Ajouter à mon agenda' }));
@@ -99,8 +99,8 @@ describe('my bookings', () => {
   beforeEach(() => answer('get', '/resources/3', { data: resource }));
 
   it('separates upcoming and past bookings, and cancels only after confirmation', async () => {
-    answer('get', '/me/bookings', list(booking(1), booking(2, 'cancelled', -3)));
-    answer('post', '/bookings/1/cancel', { data: booking(1, 'cancelled') });
+    answer('get', '/me/bookings', list(booking('1'), booking('2', 'cancelled', -3)));
+    answer('post', '/bookings/1/cancel', { data: booking('1', 'cancelled') });
     const { user } = open(<MyBookings />);
 
     expect(await screen.findByRole('heading', { name: 'À venir' })).toBeVisible();
@@ -113,10 +113,10 @@ describe('my bookings', () => {
   });
 
   it('moves a booking to another slot', async () => {
-    answer('get', '/me/bookings', list(booking(1)));
+    answer('get', '/me/bookings', list(booking('1')));
     answer('get', '/resources/3', { data: { ...resource, auto_confirm: true } });
     answer('get', '/resources/3/availability', { data: [slot(14)] });
-    answer('post', '/bookings/1/reschedule', { data: booking(1) });
+    answer('post', '/bookings/1/reschedule', { data: booking('1') });
     const { user } = open(<MyBookings />);
 
     await user.click(await screen.findByRole('button', { name: 'Reporter' }));
@@ -129,7 +129,7 @@ describe('my bookings', () => {
   });
 
   it('does not offer to move a booking confirmed by hand', async () => {
-    answer('get', '/me/bookings', list(booking(1)));
+    answer('get', '/me/bookings', list(booking('1')));
     answer('get', '/resources/3', { data: { ...resource, auto_confirm: false } });
     open(<MyBookings />);
 
@@ -145,7 +145,7 @@ describe('my bookings', () => {
   });
 
   it('shows the pages', async () => {
-    answer('get', '/me/bookings', { data: [booking(1)], meta: { page: 1, per_page: 1, total: 3 } });
+    answer('get', '/me/bookings', { data: [booking('1')], meta: { page: 1, per_page: 1, total: 3 } });
     const { user } = open(<MyBookings />);
 
     const nav = await screen.findByRole('navigation');

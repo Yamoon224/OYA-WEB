@@ -29,7 +29,7 @@ export function useCreateBooking() {
   });
 }
 
-export function useBooking(id: number) {
+export function useBooking(id: string) {
   return useQuery({
     queryKey: ['bookings', id],
     queryFn: async () => (await unwrap(api.GET('/bookings/{id}', { params: { path: { id } } }))).data,
@@ -46,7 +46,7 @@ export function useMyBookings(page: number) {
 export function useCancelBooking() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (id: number) => unwrap(api.POST('/bookings/{id}/cancel', { params: { path: { id } }, body: {} })),
+    mutationFn: (id: string) => unwrap(api.POST('/bookings/{id}/cancel', { params: { path: { id } }, body: {} })),
     onSuccess: () => client.invalidateQueries({ queryKey: ['bookings'] }),
   });
 }
@@ -54,7 +54,7 @@ export function useCancelBooking() {
 export function useReschedule() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: ({ id, startsAt }: { id: number; startsAt: string }) =>
+    mutationFn: ({ id, startsAt }: { id: string; startsAt: string }) =>
       unwrap(api.POST('/bookings/{id}/reschedule', { params: { path: { id } }, body: { starts_at: startsAt } })),
     onSettled: () => {
       void client.invalidateQueries({ queryKey: ['bookings'] });

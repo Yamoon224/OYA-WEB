@@ -16,7 +16,7 @@ describe('search', () => {
     location.search = new URLSearchParams({ date: '2030-01-07', personnes: '2' });
     answer('get', '/filters', filters);
     answer('get', '/resources', page);
-    answer('get', '/search', { data: [{ resource_id: 3, available_slots: 4 }] });
+    answer('get', '/search', { data: [{ resource_id: '3', available_slots: 4 }] });
     const { user } = open(<SearchResults />);
 
     expect(await screen.findByText('4 créneaux libres')).toBeVisible();
@@ -32,7 +32,7 @@ describe('search', () => {
   });
 
   it('pages through the whole catalogue', async () => {
-    const many = Array.from({ length: 11 }, (_, i) => ({ ...resource, id: i + 1, name: `Salle ${i + 1}` }));
+    const many = Array.from({ length: 11 }, (_, i) => ({ ...resource, id: String(i + 1), name: `Salle ${i + 1}` }));
     location.search = new URLSearchParams({ page: '2' });
     answer('get', '/filters', filters);
     answer('get', '/resources', { ...page, data: many });
@@ -73,10 +73,10 @@ describe('search', () => {
 
 describe('panorama and 3D views', () => {
   it('offers each view of the resource and closes it', async () => {
-    const view = { id: 1, kind: 'model' as const, label: null, url: 'http://localhost:8000/x' };
+    const view = { id: '1', kind: 'model' as const, label: null, url: 'http://localhost:8000/x' };
     answer('get', '/resources/3', { data: { ...resource, views: [view] } });
     answer('get', '/resources/3/availability', { data: [slot(9)] });
-    const { user } = open(<ResourceView id={3} />);
+    const { user } = open(<ResourceView id="3" />);
 
     await user.click(await screen.findByRole('button', { name: 'Vue en 3D' }));
     expect(screen.getByRole('dialog', { name: 'Salle Baobab, Vue en 3D' })).toBeInTheDocument();
@@ -85,7 +85,7 @@ describe('panorama and 3D views', () => {
 });
 
 describe('favorites and sharing', () => {
-  const me = { user: { id: 1, name: 'Awa', email: 'awa@example.com', role: 'client' } };
+  const me = { user: { id: '1', name: 'Awa', email: 'awa@example.com', role: 'client' } };
 
   it('saves a resource and shares its link', async () => {
     answer('get', '/me', me);
@@ -94,7 +94,7 @@ describe('favorites and sharing', () => {
     let saved: (typeof resource)[] = [];
     answer('get', '/me/favorites', { data: saved });
     answer('put', '/me/favorites/3', null, 204);
-    const { user } = open(<ResourceView id={3} />);
+    const { user } = open(<ResourceView id="3" />);
 
     const button = await screen.findByRole('button', { name: 'Enregistrer' });
     saved = [resource];
@@ -112,7 +112,7 @@ describe('favorites and sharing', () => {
     answer('get', '/me', { title: 'Non connecté', code: 'unauthenticated' }, 401);
     answer('get', '/resources/3', { data: resource });
     answer('get', '/resources/3/availability', { data: [slot(9)] });
-    const { user } = open(<ResourceView id={3} />);
+    const { user } = open(<ResourceView id="3" />);
 
     await user.click(await screen.findByRole('button', { name: 'Enregistrer' }));
     expect(router.push).toHaveBeenCalledWith('/connexion?retour=%2Fressources%2F3');
@@ -123,7 +123,7 @@ describe('choosing a slot', () => {
   it('keeps taken slots visible but disabled, and saves the chosen one', async () => {
     answer('get', '/resources/3', { data: resource });
     answer('get', '/resources/3/availability', { data: [slot(9), slot(10, false)] });
-    const { user } = open(<ResourceView id={3} />);
+    const { user } = open(<ResourceView id="3" />);
 
     expect(await screen.findByRole('button', { name: '10:00, indisponible' })).toBeDisabled();
     const proceed = screen.getByRole('button', { name: 'Continuer' });
@@ -133,14 +133,14 @@ describe('choosing a slot', () => {
     await user.click(proceed);
 
     expect(router.push).toHaveBeenCalledWith('/reserver');
-    expect(loadDraft()).toMatchObject({ resourceId: 3, partySize: 1, startsAt: slot(9).starts_at });
+    expect(loadDraft()).toMatchObject({ resourceId: '3', partySize: 1, startsAt: slot(9).starts_at });
   });
 
   it('shows every photo full screen', async () => {
-    const photos = [1, 2, 3].map((id) => ({ id, url: `http://localhost:8000/storage/${id}.webp` }));
+    const photos = ['1', '2', '3'].map((id) => ({ id, url: `http://localhost:8000/storage/${id}.webp` }));
     answer('get', '/resources/3', { data: { ...resource, photos } });
     answer('get', '/resources/3/availability', { data: [] });
-    const { user } = open(<ResourceView id={3} />);
+    const { user } = open(<ResourceView id="3" />);
 
     await user.click(await screen.findByRole('button', { name: 'Voir les 3 photos' }));
     await user.click(screen.getByRole('button', { name: 'Photo précédente' }));
@@ -153,7 +153,7 @@ describe('choosing a slot', () => {
     location.search = new URLSearchParams({ date: '2030-01-07' });
     answer('get', '/resources/3', { data: { ...resource, mode: 'period' } });
     answer('get', '/resources/3/availability', { data: [slot(0), slot(1)] });
-    const { user } = open(<ResourceView id={3} />);
+    const { user } = open(<ResourceView id="3" />);
 
     const proceed = await screen.findByRole('button', { name: 'Continuer' });
     await waitFor(() => expect(proceed).toBeEnabled());
@@ -164,7 +164,7 @@ describe('choosing a slot', () => {
 
   it('offers to retry when the resource cannot be loaded', async () => {
     answer('get', '/resources/3', { title: 'Introuvable', code: 'not_found' }, 404);
-    open(<ResourceView id={3} />);
+    open(<ResourceView id="3" />);
 
     expect(await screen.findByText('Introuvable')).toBeVisible();
   });

@@ -96,7 +96,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -115,7 +115,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -168,7 +168,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -187,7 +187,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -206,7 +206,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -243,7 +243,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -262,7 +262,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -281,7 +281,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -300,7 +300,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -319,7 +319,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -338,7 +338,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -357,7 +357,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -427,7 +427,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
                 hash: string;
             };
             cookie?: never;
@@ -549,7 +549,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -657,7 +657,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -694,7 +694,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -731,7 +731,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -751,7 +751,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -770,8 +770,8 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
-                photo: number;
+                id: string;
+                photo: string;
             };
             cookie?: never;
         };
@@ -790,8 +790,8 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
-                view: number;
+                id: string;
+                view: string;
             };
             cookie?: never;
         };
@@ -810,7 +810,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -829,8 +829,8 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
-                view: number;
+                id: string;
+                view: string;
             };
             cookie?: never;
         };
@@ -849,7 +849,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -887,7 +887,7 @@ export interface paths {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -965,7 +965,8 @@ export interface components {
             total: number;
         };
         User: {
-            id: number;
+            /** Format: uuid */
+            id: string;
             name: string;
             email: string;
             phone: string | null;
@@ -975,18 +976,27 @@ export interface components {
             two_factor_enabled: boolean;
             marketing_consent: boolean;
             disabled: boolean;
-            establishment_ids: number[];
+            establishment_ids: string[];
         };
         Session: {
             user: components["schemas"]["User"];
             /** @description Mobile only. Browsers get a session cookie. */
             token?: string;
         };
+        /** @enum {string} */
+        Amenity: "wifi" | "air_conditioning" | "parking" | "tv" | "projector" | "screen" | "whiteboard" | "desk" | "coffee" | "kitchen" | "washing_machine" | "pool" | "sound_system" | "lighting" | "security" | "accessible";
+        Bedroom: {
+            name: string;
+            beds: string;
+        };
         Resource: {
-            id: number;
+            /** Format: uuid */
+            id: string;
             name: string;
             type: string;
             description: string | null;
+            amenities: components["schemas"]["Amenity"][];
+            bedrooms: components["schemas"]["Bedroom"][];
             /** @enum {string} */
             mode: "slot" | "period";
             capacity: number;
@@ -1013,14 +1023,17 @@ export interface components {
         /** @enum {string} */
         BookingStatus: "pending" | "confirmed" | "completed" | "no_show" | "cancelled" | "rejected" | "expired";
         Booking: {
-            id: number;
+            /** Format: uuid */
+            id: string;
             number: string;
             status: components["schemas"]["BookingStatus"];
             resource: {
-                id: number;
+                /** Format: uuid */
+                id: string;
                 name: string;
             };
-            establishment_id: number;
+            /** Format: uuid */
+            establishment_id: string;
             timezone: string;
             /** Format: date-time */
             starts_at: string;
@@ -1037,7 +1050,7 @@ export interface components {
             cancellation_hours: number;
             client_name?: string | null;
             client_email?: string | null;
-            client_id?: number | null;
+            client_id?: string | null;
             customer_name?: string | null;
             customer_phone?: string | null;
         };
@@ -1050,18 +1063,21 @@ export interface components {
             affected?: components["schemas"]["AffectedBooking"][];
         };
         ResourceView: {
-            id: number;
+            /** Format: uuid */
+            id: string;
             /** @enum {string} */
             kind: "panorama" | "model";
             label: string | null;
             url: string;
         };
         Photo: {
-            id: number;
+            /** Format: uuid */
+            id: string;
             url: string;
         };
         Establishment: {
-            id: number;
+            /** Format: uuid */
+            id: string;
             name: string;
             address: string | null;
             timezone: string;
@@ -1069,10 +1085,13 @@ export interface components {
             phone: string | null;
         };
         ResourceInput: {
-            establishment_id: number;
+            /** Format: uuid */
+            establishment_id: string;
             name: string;
             type: string;
             description?: string | null;
+            amenities?: components["schemas"]["Amenity"][];
+            bedrooms?: components["schemas"]["Bedroom"][];
             /** @enum {string} */
             mode: "slot" | "period";
             capacity: number;
@@ -1088,7 +1107,8 @@ export interface components {
             published: boolean;
         };
         AdminResource: components["schemas"]["Resource"] & {
-            establishment_id: number;
+            /** Format: uuid */
+            establishment_id: string;
             is_exclusive: boolean;
             buffer_minutes: number;
             min_notice_minutes: number;
@@ -1101,9 +1121,11 @@ export interface components {
             closes_at_minute: number;
         };
         Closure: {
-            id: number;
-            establishment_id: number;
-            resource_id: number | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            establishment_id: string;
+            resource_id: string | null;
             /** Format: date-time */
             starts_at: string;
             /** Format: date-time */
@@ -1111,7 +1133,8 @@ export interface components {
             reason: string | null;
         };
         AffectedBooking: {
-            id: number;
+            /** Format: uuid */
+            id: string;
             number: string;
             resource_name: string;
             /** Format: date-time */
@@ -1129,9 +1152,11 @@ export interface components {
             customized: boolean;
         };
         OccupancyRow: {
-            resource_id: number;
+            /** Format: uuid */
+            resource_id: string;
             resource_name: string;
-            establishment_id: number;
+            /** Format: uuid */
+            establishment_id: string;
             bookings: number;
             cancelled: number;
             no_show: number;
@@ -1142,11 +1167,13 @@ export interface components {
             currency: string;
         };
         AuditEntry: {
-            id: number;
-            actor_id: number | null;
+            /** Format: uuid */
+            id: string;
+            actor_id: string | null;
             action: string;
             subject_type: string;
-            subject_id: number;
+            /** Format: uuid */
+            subject_id: string;
             context: string | null;
             ip_address: string | null;
             created_at: string;
@@ -1332,7 +1359,7 @@ export interface operations {
     listResources: {
         parameters: {
             query?: {
-                establishment_id?: number;
+                establishment_id?: string;
                 type?: string;
                 party_size?: number;
                 per_page?: number;
@@ -1364,7 +1391,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -1393,7 +1420,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -1425,7 +1452,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    resource_id: number;
+                    /** Format: uuid */
+                    resource_id: string;
                     party_size: number;
                     /** Format: date-time */
                     starts_at?: string | null;
@@ -1494,7 +1522,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -1519,7 +1547,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -1550,7 +1578,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -1585,8 +1613,8 @@ export interface operations {
         parameters: {
             query?: {
                 status?: components["schemas"]["BookingStatus"];
-                establishment_id?: number;
-                resource_id?: number;
+                establishment_id?: string;
+                resource_id?: string;
                 from?: string;
                 to?: string;
                 search?: string;
@@ -1626,9 +1654,10 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    resource_id: number;
+                    /** Format: uuid */
+                    resource_id: string;
                     party_size: number;
-                    client_id?: number | null;
+                    client_id?: string | null;
                     customer_name?: string | null;
                     customer_phone?: string | null;
                     /** Format: date-time */
@@ -1672,7 +1701,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -1697,7 +1726,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -1722,7 +1751,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -1753,7 +1782,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -1784,7 +1813,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -1821,7 +1850,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -1846,7 +1875,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -1949,7 +1978,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
                 hash: string;
             };
             cookie?: never;
@@ -2113,7 +2142,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -2134,7 +2163,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -2283,7 +2312,7 @@ export interface operations {
             query: {
                 date: string;
                 party_size?: number;
-                establishment_id?: number;
+                establishment_id?: string;
                 type?: string;
             };
             header?: never;
@@ -2300,7 +2329,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            resource_id: number;
+                            /** Format: uuid */
+                            resource_id: string;
                             available_slots: number;
                         }[];
                     };
@@ -2349,7 +2379,7 @@ export interface operations {
                     email: string;
                     /** @enum {string} */
                     role: "agent" | "manager" | "admin";
-                    establishment_ids: number[];
+                    establishment_ids: string[];
                 };
             };
         };
@@ -2373,7 +2403,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -2382,7 +2412,7 @@ export interface operations {
                 "application/json": {
                     /** @enum {string} */
                     role: "agent" | "manager" | "admin";
-                    establishment_ids: number[];
+                    establishment_ids: string[];
                     disabled: boolean;
                 };
             };
@@ -2463,7 +2493,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -2548,7 +2578,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -2573,7 +2603,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -2602,7 +2632,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -2634,8 +2664,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
-                photo: number;
+                id: string;
+                photo: string;
             };
             cookie?: never;
         };
@@ -2656,8 +2686,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
-                view: number;
+                id: string;
+                view: string;
             };
             cookie?: never;
         };
@@ -2681,7 +2711,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -2716,8 +2746,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
-                view: number;
+                id: string;
+                view: string;
             };
             cookie?: never;
         };
@@ -2738,7 +2768,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -2763,7 +2793,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -2822,8 +2852,9 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    establishment_id: number;
-                    resource_id?: number | null;
+                    /** Format: uuid */
+                    establishment_id: string;
+                    resource_id?: string | null;
                     /** Format: date-time */
                     starts_at: string;
                     /** Format: date-time */
@@ -2842,7 +2873,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: {
-                            id: number;
+                            /** Format: uuid */
+                            id: string;
                             affected: components["schemas"]["AffectedBooking"][];
                         };
                     };
@@ -2857,7 +2889,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                id: number;
+                id: string;
             };
             cookie?: never;
         };
@@ -2878,7 +2910,7 @@ export interface operations {
             query: {
                 from: string;
                 to: string;
-                establishment_id?: number;
+                establishment_id?: string;
                 format?: "json" | "csv";
             };
             header?: never;

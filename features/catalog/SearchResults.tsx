@@ -19,7 +19,7 @@ export function SearchResults() {
   const search = useSearch({
     date,
     partySize,
-    establishmentId: Number(params.get('etablissement')) || undefined,
+    establishmentId: params.get('etablissement') || undefined,
     type: params.get('type') ?? undefined,
   });
 

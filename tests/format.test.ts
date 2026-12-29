@@ -26,7 +26,7 @@ describe('return path', () => {
 describe('booking draft', () => {
   it('keeps the selection and its idempotency key', () => {
     saveDraft({
-      resourceId: 1,
+      resourceId: '1',
       resourceName: 'A',
       timeZone: 'UTC',
       partySize: 2,
@@ -44,7 +44,7 @@ describe('calendar file', () => {
       number: 'RES-1',
       starts_at: '2027-01-05T11:00:00+01:00',
       ends_at: '2027-01-05T12:00:00+01:00',
-      resource: { id: 1, name: 'A, B' },
+      resource: { id: '1', name: 'A, B' },
     } as Booking);
     expect(ics).toContain('DTSTART:20270105T100000Z');
     expect(ics).toContain('SUMMARY:A\\, B (RES-1)');

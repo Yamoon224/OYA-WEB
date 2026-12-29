@@ -41,7 +41,7 @@ export function open(screen: ReactNode) {
 }
 
 export const account = {
-  id: 1,
+  id: '1',
   name: 'Awa Koné',
   email: 'awa@example.com',
   phone: null,
@@ -54,7 +54,9 @@ export const account = {
 };
 
 export const resource = {
-  id: 3,
+  id: '3',
+  amenities: [] as ('wifi' | 'kitchen')[],
+  bedrooms: [] as { name: string; beds: string }[],
   name: 'Salle Baobab',
   type: 'room',
   description: 'Grande salle',
@@ -65,14 +67,14 @@ export const resource = {
   auto_confirm: false,
   cancellation_hours: 24,
   establishment: {
-    id: 1,
+    id: '1',
     name: 'Espace Démo',
     address: 'Plateau',
     timezone: 'Africa/Abidjan',
     email: null,
     phone: null,
   },
-  photos: [{ id: 1, url: 'http://localhost:8000/storage/a.webp' }],
+  photos: [{ id: '1', url: 'http://localhost:8000/storage/a.webp' }],
   views: [],
 };
 
@@ -89,12 +91,12 @@ export const slot = (hour: number, available = true) => ({
   remaining: available ? 1 : 0,
 });
 
-export const booking = (id: number, status = 'confirmed', days = 2) => ({
+export const booking = (id: string, status = 'confirmed', days = 2) => ({
   id,
   number: `R-${id}`,
   status,
-  resource: { id: 3, name: 'Salle Baobab' },
-  establishment_id: 1,
+  resource: { id: '3', name: 'Salle Baobab' },
+  establishment_id: '1',
   timezone: 'Africa/Abidjan',
   starts_at: inDays(days, 9),
   ends_at: inDays(days, 10),
