@@ -9,6 +9,8 @@ export async function signIn(page: Page, url: string, email: string): Promise<vo
   await page.getByLabel('Mot de passe', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Se connecter' }).click();
   await expect(page).not.toHaveURL(/connexion/);
+  // The backoffice signs in at its root: the address alone says nothing there.
+  await expect(page.getByRole('button', { name: 'Se connecter' })).toBeHidden();
 }
 
 /** From the catalogue to the confirmation page; returns the booking number. */
