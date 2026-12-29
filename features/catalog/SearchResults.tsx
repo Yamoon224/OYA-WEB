@@ -1,11 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Card, Empty, Failure, Loading } from '@/components/ui';
-import { formatPrice } from '@/lib/format';
+import { Empty, Failure, Loading } from '@/components/ui';
 import { t } from '@/lib/i18n';
 import { useSearch } from './hooks';
+import { ResourceCard } from './ResourceCard';
 import { SearchForm } from './SearchForm';
 
 export function SearchResults() {
@@ -20,46 +19,28 @@ export function SearchResults() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <SearchForm defaults={Object.fromEntries(params.entries())} />
-      {search.isPending && <Loading />}
-      {search.error && <Failure error={search.error} retry={() => void search.refetch()} />}
-      {search.data?.length === 0 && <Empty>{t.search.empty}</Empty>}
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {search.data?.map(({ resource, freeSlots }) => (
-          <li key={resource.id}>
-            <Link
-              href={`/ressources/${resource.id}?${new URLSearchParams({ date, personnes: String(partySize) })}`}
-              className="block h-full"
-            >
-              <Card className="h-full space-y-2">
-                {resource.photos[0] && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={resource.photos[0].url}
-                    alt=""
-                    className="aspect-video w-full rounded-md object-cover"
-                    loading="lazy"
-                  />
-                )}
-                <h2 className="text-lg font-bold">{resource.name}</h2>
-                <p className="text-muted">{resource.establishment.name}</p>
-                <p>
-                  {t.resource.capacity} : {resource.capacity} {t.resource.people}
-                </p>
-                <p className="font-medium">
-                  {formatPrice(resource.price)} {resource.mode === 'slot' ? t.resource.perSlot : t.resource.perDay}
-                </p>
-                {freeSlots !== null && resource.mode === 'slot' && (
-                  <p className="text-accent">
-                    {freeSlots} {t.search.slots}
-                  </p>
-                )}
-              </Card>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <section className="space-y-4">
+        <h1 className="text-xl font-bold">
+          {t.search.results}
+          {search.data ? ` (${search.data.length})` : ''}
+        </h1>
+        {search.isPending && <Loading />}
+        {search.error && <Failure error={search.error} retry={() => void search.refetch()} />}
+        {search.data?.length === 0 && <Empty>{t.search.empty}</Empty>}
+        <ul className="grid grid-cols-2 gap-x-5 gap-y-8 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+          {search.data?.map(({ resource, freeSlots }) => (
+            <li key={resource.id}>
+              <ResourceCard
+                resource={resource}
+                freeSlots={freeSlots}
+                href={`/ressources/${resource.id}?${new URLSearchParams({ date, personnes: String(partySize) })}`}
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

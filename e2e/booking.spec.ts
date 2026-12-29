@@ -45,7 +45,7 @@ test('a client books a slot, reception confirms it, the client sees it confirmed
   await expect(request).toBeHidden();
 
   await page.goto('/mes-reservations');
-  await expect(page.getByText('Confirmée')).toBeVisible();
+  await expect(page.locator('div.rounded-lg').filter({ hasText: number }).getByText('Confirmée')).toBeVisible();
 
   expect(consoleErrors.filter((e) => !e.includes('401'))).toEqual([]);
 });

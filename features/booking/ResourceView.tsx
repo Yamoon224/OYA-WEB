@@ -20,37 +20,52 @@ export function ResourceView({ id }: { id: number }) {
 }
 
 function Details({ resource }: { resource: Resource }) {
+  const photos = resource.photos.slice(0, 5);
+
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <section className="space-y-3">
-        <h1 className="text-2xl font-bold">{resource.name}</h1>
-        <p className="text-muted">
-          {resource.establishment.name}
-          {resource.establishment.address ? `, ${resource.establishment.address}` : ''}
-        </p>
-        {resource.photos.length > 0 && (
-          <ul className="flex gap-2 overflow-x-auto">
-            {resource.photos.map((photo) => (
-              <li key={photo.id} className="w-72 shrink-0">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo.url} alt={resource.name} className="aspect-video w-full rounded-md object-cover" />
-              </li>
-            ))}
-          </ul>
-        )}
-        {resource.description && <p className="whitespace-pre-line">{resource.description}</p>}
-        <p>
-          {t.resource.capacity} : {resource.capacity} {t.resource.people}
-        </p>
-        <p className="font-medium">
-          {formatPrice(resource.price)} {resource.mode === 'slot' ? t.resource.perSlot : t.resource.perDay}
-        </p>
-        <p>{fill(t.resource.conditions, { hours: resource.cancellation_hours })}</p>
-        {!resource.auto_confirm && <Notice>{t.resource.manual}</Notice>}
-      </section>
-      <Card className="space-y-4">
-        <Selection resource={resource} />
-      </Card>
+    <div className="mx-auto max-w-5xl space-y-6">
+      <h1 className="text-2xl font-bold sm:text-3xl">{resource.name}</h1>
+      {photos.length > 0 && (
+        <ul
+          className={`grid gap-2 overflow-hidden rounded-2xl ${
+            photos.length > 1 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-1'
+          }`}
+        >
+          {photos.map((photo, index) => (
+            <li key={photo.id} className={index === 0 && photos.length > 1 ? 'col-span-2 row-span-2' : ''}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={photo.url} alt={resource.name} className="aspect-4/3 h-full w-full object-cover" />
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-[1fr_24rem]">
+        <section className="divide-y divide-muted/20 [&>*]:py-4 [&>*:first-child]:pt-0">
+          <div>
+            <p className="text-lg font-bold">
+              {resource.establishment.name}
+              {resource.establishment.address ? `, ${resource.establishment.address}` : ''}
+            </p>
+            <p className="text-muted">
+              {t.resource.capacity} : {resource.capacity} {t.resource.people}
+            </p>
+          </div>
+          {resource.description && <p className="whitespace-pre-line">{resource.description}</p>}
+          <p>{fill(t.resource.conditions, { hours: resource.cancellation_hours })}</p>
+          {!resource.auto_confirm && (
+            <div>
+              <Notice>{t.resource.manual}</Notice>
+            </div>
+          )}
+        </section>
+        <Card className="space-y-4 rounded-2xl! bg-background! p-6! shadow-xl lg:sticky lg:top-4">
+          <p>
+            <span className="text-2xl font-bold">{formatPrice(resource.price)}</span>{' '}
+            {resource.mode === 'slot' ? t.resource.perSlot : t.resource.perDay}
+          </p>
+          <Selection resource={resource} />
+        </Card>
+      </div>
     </div>
   );
 }

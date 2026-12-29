@@ -87,7 +87,7 @@ export function DaySlotPicker({
         >
           ‹
         </Button>
-        <ul className="flex flex-1 gap-2 overflow-x-auto p-1">
+        <ul className="flex min-w-0 flex-1 gap-2 overflow-x-auto p-1">
           {Array.from({ length: 7 }, (_, i) => addDays(weekStart, i)).map((day) => {
             const label = formatDay(day);
             return (

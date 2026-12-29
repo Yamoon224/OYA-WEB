@@ -5,6 +5,7 @@ import { location, router, sent, server } from './helpers';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => router,
+  usePathname: () => '/',
   useSearchParams: () => location.search,
 }));
 

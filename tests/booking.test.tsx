@@ -114,6 +114,7 @@ describe('my bookings', () => {
 
   it('moves a booking to another slot', async () => {
     answer('get', '/me/bookings', list(booking(1)));
+    answer('get', '/resources/3', { data: { ...resource, auto_confirm: true } });
     answer('get', '/resources/3/availability', { data: [slot(14)] });
     answer('post', '/bookings/1/reschedule', { data: booking(1) });
     const { user } = open(<MyBookings />);
@@ -125,6 +126,16 @@ describe('my bookings', () => {
     await waitFor(() =>
       expect(sent.find((r) => r.path === '/bookings/1/reschedule')?.body).toEqual({ starts_at: slot(14).starts_at }),
     );
+  });
+
+  it('does not offer to move a booking confirmed by hand', async () => {
+    answer('get', '/me/bookings', list(booking(1)));
+    answer('get', '/resources/3', { data: { ...resource, auto_confirm: false } });
+    open(<MyBookings />);
+
+    await screen.findByRole('button', { name: 'Annuler la réservation' });
+    await waitFor(() => expect(sent.some((r) => r.path === '/resources/3')).toBe(true));
+    expect(screen.queryByRole('button', { name: 'Reporter' })).toBeNull();
   });
 
   it('has an empty state and pages through long lists', async () => {

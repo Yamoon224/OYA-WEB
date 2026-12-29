@@ -3,28 +3,30 @@
 /* Values of contracts/design-tokens.json, checked by tests/tokens.test.ts */
 :root {
   --background: #ffffff;
-  --surface: #f2f6f6;
-  --text: #17232b;
-  --muted: #5b6770;
-  --primary: #13303b;
+  --surface: #f7f7f7;
+  --text: #222222;
+  --muted: #666666;
+  --primary: #222222;
   --on-primary: #ffffff;
-  --accent: #0f766e;
+  --accent: #c4154f;
   --on-accent: #ffffff;
   --danger: #b42318;
+  --success: #0a7a33;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0e1a20;
-    --surface: #16262e;
-    --text: #e8eef0;
-    --muted: #a3b1b8;
-    --primary: #d5e6ea;
-    --on-primary: #0e1a20;
-    --accent: #4fbfb3;
-    --on-accent: #0e1a20;
+    --background: #121212;
+    --surface: #1e1e1e;
+    --text: #ededed;
+    --muted: #a8a8a8;
+    --primary: #ededed;
+    --on-primary: #121212;
+    --accent: #ff7394;
+    --on-accent: #121212;
     --danger: #f97066;
+    --success: #5fd38a;
     color-scheme: dark;
   }
 }
@@ -39,6 +41,7 @@
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
   --color-danger: var(--danger);
+  --color-success: var(--success);
 }
 
 body {

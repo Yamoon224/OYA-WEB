@@ -90,9 +90,7 @@ function Item({ booking, active }: { booking: Booking; active: boolean }) {
       {active && mode === 'view' && (
         <div className="flex flex-wrap gap-2">
           {booking.status === 'confirmed' && (
-            <Button variant="secondary" onClick={() => setMode('reschedule')}>
-              {t.bookings.reschedule}
-            </Button>
+            <RescheduleButton resourceId={booking.resource.id} onClick={() => setMode('reschedule')} />
           )}
           <Button variant="secondary" onClick={() => setMode('cancel')}>
             {t.bookings.cancel}
@@ -127,6 +125,18 @@ function Item({ booking, active }: { booking: Booking; active: boolean }) {
       )}
       {mode === 'reschedule' && <Reschedule booking={booking} done={() => setMode('view')} />}
     </Card>
+  );
+}
+
+/** CL-09: moving online is only offered for resources confirmed automatically. */
+function RescheduleButton({ resourceId, onClick }: { resourceId: number; onClick: () => void }) {
+  const resource = useResource(resourceId);
+  if (!resource.data?.auto_confirm) return null;
+
+  return (
+    <Button variant="secondary" onClick={onClick}>
+      {t.bookings.reschedule}
+    </Button>
   );
 }
 

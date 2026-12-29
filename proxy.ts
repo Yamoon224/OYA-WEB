@@ -5,13 +5,15 @@ export function proxy(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID());
   const api = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000';
   const dev = process.env.NODE_ENV === 'development';
+  const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
+  const monitoring = dsn ? ` ${new URL(dsn).origin}` : '';
 
   const csp = [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${api}`,
-    `connect-src 'self' ${api}${dev ? ' ws:' : ''}`,
+    `connect-src 'self' ${api}${dev ? ' ws:' : ''}${monitoring}`,
     "font-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",

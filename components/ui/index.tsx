@@ -12,14 +12,14 @@ import { t } from '@/lib/i18n';
 type Variant = 'primary' | 'secondary' | 'danger';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-primary text-on-primary',
+  primary: 'bg-accent text-on-accent hover:brightness-110',
   secondary: 'border border-muted/50 bg-transparent text-text',
   danger: 'bg-danger text-background',
 };
 
 /** Touch targets are at least 44 px high (spec 5.1). */
 export const buttonClass = (variant: Variant = 'primary') =>
-  `inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-4 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]}`;
+  `inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-4 py-2 font-medium disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]}`;
 
 export function Button({
   variant,

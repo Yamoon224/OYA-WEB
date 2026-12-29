@@ -6,13 +6,14 @@ import { today } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { useFilters } from './hooks';
 
+/** One pill split into segments; the fields stack on narrow screens. */
 export function SearchForm({ defaults = {} }: { defaults?: Record<string, string> }) {
   const router = useRouter();
   const filters = useFilters();
 
   return (
     <form
-      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 lg:items-end"
+      className="mx-auto grid max-w-4xl items-center rounded-3xl border border-muted/25 bg-background p-2 shadow-lg md:grid-cols-[1.3fr_1fr_1.1fr_1fr_auto] md:rounded-full [&>div]:space-y-0 [&>div]:px-5 [&>div]:py-1 md:[&>div+div]:border-l md:[&>div+div]:border-muted/25 [&_input]:border-0 [&_input]:bg-transparent [&_input]:px-0 [&_label]:text-xs [&_label]:font-bold [&_select]:border-0 [&_select]:bg-background [&_select]:px-0"
       onSubmit={(event) => {
         event.preventDefault();
         const params = new URLSearchParams();
@@ -52,7 +53,20 @@ export function SearchForm({ defaults = {} }: { defaults?: Record<string, string
         min={1}
         defaultValue={defaults.personnes ?? '1'}
       />
-      <Button type="submit">{t.search.submit}</Button>
+      <Button type="submit" aria-label={t.search.submit} className="h-12 w-full rounded-full! md:w-12 md:px-0">
+        <svg
+          aria-hidden
+          viewBox="0 0 24 24"
+          className="size-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-4-4" />
+        </svg>
+      </Button>
     </form>
   );
 }

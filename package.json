@@ -17,7 +17,9 @@
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@fontsource/fira-sans": "^6.0.1",
     "@hookform/resolvers": "^7.0.37",
+    "@sentry/browser": "^11.29.0",
     "@tanstack/react-query": "^5.109.0",
     "next": "^16.5.3",
     "openapi-fetch": "^0.17.0",
@@ -27,6 +29,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
