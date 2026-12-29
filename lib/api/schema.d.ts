@@ -955,6 +955,138 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/resources/{id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ratings and comments of a resource */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    per_page?: number;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReviewPage"];
+                    };
+                };
+                default: components["responses"]["Problem"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/reviews/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My review of a resource, and whether I may write one */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                refusal: string | null;
+                                review: components["schemas"]["ReviewInput"] | null;
+                            };
+                        };
+                    };
+                };
+                default: components["responses"]["Problem"];
+            };
+        };
+        /** Write or rewrite my review */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReviewInput"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                default: components["responses"]["Problem"];
+            };
+        };
+        post?: never;
+        /** Delete my review */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                default: components["responses"]["Problem"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -982,6 +1114,28 @@ export interface components {
             user: components["schemas"]["User"];
             /** @description Mobile only. Browsers get a session cookie. */
             token?: string;
+        };
+        Review: {
+            /** Format: uuid */
+            id: string;
+            author: string;
+            rating: number;
+            comment: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        ReviewInput: {
+            rating: number;
+            comment: string;
+        };
+        ReviewPage: {
+            data: components["schemas"]["Review"][];
+            summary: {
+                count: number;
+                average: number | null;
+                distribution: number[];
+            };
+            meta: components["schemas"]["PageMeta"];
         };
         /** @enum {string} */
         Amenity: "wifi" | "air_conditioning" | "parking" | "tv" | "projector" | "screen" | "whiteboard" | "desk" | "coffee" | "kitchen" | "washing_machine" | "pool" | "sound_system" | "lighting" | "security" | "accessible";
@@ -1619,7 +1773,10 @@ export interface operations {
                 to?: string;
                 search?: string;
                 page?: number;
-                per_page?: number;
+                /** @description A number, or all */
+                per_page?: string;
+                sort?: "number" | "client" | "resource" | "starts_at" | "status";
+                dir?: "asc" | "desc";
             };
             header?: never;
             path?: never;
@@ -1899,6 +2056,10 @@ export interface operations {
         parameters: {
             query?: {
                 page?: number;
+                /** @description A number, or all */
+                per_page?: string;
+                sort?: "created_at" | "actor_id" | "action" | "subject_type" | "ip_address";
+                dir?: "asc" | "desc";
             };
             header?: never;
             path?: never;
@@ -2343,6 +2504,10 @@ export interface operations {
         parameters: {
             query?: {
                 page?: number;
+                /** @description A number, or all */
+                per_page?: string;
+                sort?: "name" | "email" | "role" | "disabled";
+                dir?: "asc" | "desc";
             };
             header?: never;
             path?: never;
@@ -2525,7 +2690,13 @@ export interface operations {
     };
     adminListResources: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                /** @description A number, or all */
+                per_page?: string;
+                sort?: "name" | "establishment.name" | "capacity" | "price.amount" | "published";
+                dir?: "asc" | "desc";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -2540,6 +2711,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["AdminResource"][];
+                        meta?: components["schemas"]["PageMeta"];
                     };
                 };
             };
@@ -2821,7 +2993,13 @@ export interface operations {
     };
     listClosures: {
         parameters: {
-            query?: never;
+            query?: {
+                page?: number;
+                /** @description A number, or all */
+                per_page?: string;
+                sort?: "starts_at" | "ends_at" | "reason";
+                dir?: "asc" | "desc";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -2836,6 +3014,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["Closure"][];
+                        meta?: components["schemas"]["PageMeta"];
                     };
                 };
             };
@@ -2912,6 +3091,11 @@ export interface operations {
                 to: string;
                 establishment_id?: string;
                 format?: "json" | "csv";
+                page?: number;
+                /** @description A number, or all */
+                per_page?: string;
+                sort?: "resource_name" | "bookings" | "cancelled" | "no_show" | "occupancy_rate" | "revenue";
+                dir?: "asc" | "desc";
             };
             header?: never;
             path?: never;
@@ -2927,6 +3111,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["OccupancyRow"][];
+                        meta?: components["schemas"]["PageMeta"];
                     };
                 };
             };

@@ -8,9 +8,18 @@ import '@fontsource/fira-sans/500.css';
 import '@fontsource/fira-sans/700.css';
 import './globals.css';
 
+const description =
+  'Réservez en ligne salles, bureaux, studios et appartements : choisissez une date et un créneau, puis réglez sur place.';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
   title: { default: t.app.name, template: `%s | ${t.app.name}` },
-  description: t.home.title,
+  description,
+  applicationName: t.app.name,
+  keywords: ['réservation en ligne', 'salle de réunion', 'bureau', 'studio photo', 'appartement', 'location'],
+  openGraph: { type: 'website', locale: 'fr_FR', siteName: t.app.name, title: t.app.name, description },
+  twitter: { card: 'summary_large_image', title: t.app.name, description },
+  formatDetection: { telephone: false },
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 

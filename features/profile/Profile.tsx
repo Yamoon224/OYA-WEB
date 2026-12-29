@@ -14,8 +14,8 @@ export function Profile() {
   if (user.isPending || !user.data) return user.error ? <Failure error={user.error} /> : <Loading />;
 
   return (
-    <div className="mx-auto max-w-lg space-y-4">
-      <h1 className="text-2xl font-bold">{t.profile.title}</h1>
+    <div className="mx-auto grid max-w-5xl gap-4 md:grid-cols-2">
+      <h1 className="text-2xl font-bold md:col-span-2">{t.profile.title}</h1>
       <Identity user={user.data} />
       <Password />
       <Data />
@@ -27,9 +27,9 @@ function Identity({ user }: { user: User }) {
   const update = useUpdateProfile();
 
   return (
-    <Card>
+    <Card className="flex flex-col">
       <form
-        className="space-y-3"
+        className="flex flex-1 flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault();
           const form = new FormData(event.currentTarget);
@@ -55,7 +55,7 @@ function Identity({ user }: { user: User }) {
         </label>
         {update.isSuccess && <Notice tone="success">{t.profile.saved}</Notice>}
         {update.error && <Notice tone="error">{update.error.message}</Notice>}
-        <Button type="submit" disabled={update.isPending}>
+        <Button type="submit" className="mt-auto self-start" disabled={update.isPending}>
           {t.common.save}
         </Button>
       </form>
@@ -67,9 +67,9 @@ function Password() {
   const change = useChangePassword();
 
   return (
-    <Card>
+    <Card className="flex flex-col">
       <form
-        className="space-y-3"
+        className="flex flex-1 flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault();
           const element = event.currentTarget;
@@ -101,7 +101,7 @@ function Password() {
         />
         {change.isSuccess && <Notice tone="success">{t.profile.saved}</Notice>}
         {change.error && <Notice tone="error">{change.error.message}</Notice>}
-        <Button type="submit" disabled={change.isPending}>
+        <Button type="submit" className="mt-auto self-start" disabled={change.isPending}>
           {t.common.save}
         </Button>
       </form>
@@ -116,44 +116,46 @@ function Data() {
   const [confirming, setConfirming] = useState(false);
 
   return (
-    <Card className="space-y-3">
+    <Card className="space-y-3 md:col-span-2">
       <h2 className="font-bold">{t.profile.data}</h2>
-      <Button variant="secondary" onClick={() => exportData.mutate()} disabled={exportData.isPending}>
-        {t.profile.export}
-      </Button>
-      {confirming ? (
-        <form
-          className="space-y-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const password = String(new FormData(event.currentTarget).get('password'));
-            remove.mutate(password, { onSuccess: () => router.push('/') });
-          }}
-        >
-          <Notice tone="error">{t.profile.deleteWarning}</Notice>
-          <Field
-            label={t.auth.password}
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            placeholder={t.placeholders.password}
-            required
-          />
-          {remove.error && <Notice tone="error">{remove.error.message}</Notice>}
-          <div className="flex gap-2">
-            <Button type="submit" variant="danger" disabled={remove.isPending}>
-              {t.profile.delete}
-            </Button>
-            <Button variant="secondary" onClick={() => setConfirming(false)}>
-              {t.common.cancel}
-            </Button>
-          </div>
-        </form>
-      ) : (
-        <Button variant="danger" onClick={() => setConfirming(true)}>
-          {t.profile.delete}
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start">
+        <Button variant="secondary" onClick={() => exportData.mutate()} disabled={exportData.isPending}>
+          {t.profile.export}
         </Button>
-      )}
+        {confirming ? (
+          <form
+            className="w-full space-y-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const password = String(new FormData(event.currentTarget).get('password'));
+              remove.mutate(password, { onSuccess: () => router.push('/') });
+            }}
+          >
+            <Notice tone="error">{t.profile.deleteWarning}</Notice>
+            <Field
+              label={t.auth.password}
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              placeholder={t.placeholders.password}
+              required
+            />
+            {remove.error && <Notice tone="error">{remove.error.message}</Notice>}
+            <div className="flex gap-2">
+              <Button type="submit" variant="danger" disabled={remove.isPending}>
+                {t.profile.delete}
+              </Button>
+              <Button variant="secondary" onClick={() => setConfirming(false)}>
+                {t.common.cancel}
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <Button variant="danger" onClick={() => setConfirming(true)}>
+            {t.profile.delete}
+          </Button>
+        )}
+      </div>
     </Card>
   );
 }
