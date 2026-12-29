@@ -1,10 +1,9 @@
-import { t } from '@/lib/i18n';
+import type { Metadata } from 'next';
+import { LegalPage } from '@/features/legal/LegalPage';
+import { notice } from '@/lib/i18n/legal';
+
+export const metadata: Metadata = { title: notice.title };
 
 export default function Page() {
-  return (
-    <article className="space-y-3">
-      <h1 className="text-2xl font-bold">{t.legal.notice}</h1>
-      <p>{t.legal.toComplete}</p>
-    </article>
-  );
+  return <LegalPage document={notice} path="/mentions-legales" />;
 }

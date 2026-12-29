@@ -10,7 +10,10 @@
       "accent": "#C4154F",
       "onAccent": "#FFFFFF",
       "danger": "#B42318",
-      "success": "#0A7A33"
+      "success": "#07662A",
+      "secondary": "#0F766E",
+      "highlight": "#8A5100",
+      "info": "#4338CA"
     },
     "dark": {
       "background": "#121212",
@@ -22,7 +25,10 @@
       "accent": "#FF7394",
       "onAccent": "#121212",
       "danger": "#F97066",
-      "success": "#5FD38A"
+      "success": "#5FD38A",
+      "secondary": "#4FD1C5",
+      "highlight": "#F6C453",
+      "info": "#A5B4FC"
     }
   },
   "space": { "xs": 4, "sm": 8, "md": 16, "lg": 24, "xl": 32 },

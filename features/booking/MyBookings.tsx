@@ -6,6 +6,7 @@ import { Button, Card, Empty, Failure, Loading, Notice } from '@/components/ui';
 import type { Booking, Slot } from '@/lib/api/types';
 import { formatDate, formatPrice, formatTime } from '@/lib/format';
 import { t } from '@/lib/i18n';
+import { Pagination } from '@/components/ui/Pagination';
 import { useResource } from '@/features/catalog/hooks';
 import { DaySlotPicker } from '@/features/catalog/SlotPicker';
 import { useCancelBooking, useMyBookings, useReschedule } from './hooks';
@@ -42,42 +43,32 @@ export function MyBookings() {
             </section>
           ),
       )}
-      {pages > 1 && (
-        <nav className="flex justify-center gap-2">
-          <Button
-            variant="secondary"
-            disabled={page <= 1}
-            onClick={() => setPage(page - 1)}
-            aria-label={t.resource.previousWeek}
-          >
-            ‹
-          </Button>
-          <span className="self-center">
-            {page} / {pages}
-          </span>
-          <Button
-            variant="secondary"
-            disabled={page >= pages}
-            onClick={() => setPage(page + 1)}
-            aria-label={t.resource.nextWeek}
-          >
-            ›
-          </Button>
-        </nav>
-      )}
+      <Pagination page={page} pages={pages} onChange={setPage} />
     </div>
   );
 }
+
+const statusStyles: Record<Booking['status'], string> = {
+  pending: 'bg-highlight/10 text-highlight',
+  confirmed: 'bg-success/10 text-success',
+  completed: 'bg-info/10 text-info',
+  no_show: 'bg-danger/10 text-danger',
+  cancelled: 'bg-danger/10 text-danger',
+  rejected: 'bg-danger/10 text-danger',
+  expired: 'bg-surface text-muted',
+};
 
 function Item({ booking, active }: { booking: Booking; active: boolean }) {
   const [mode, setMode] = useState<'view' | 'cancel' | 'reschedule'>('view');
   const cancel = useCancelBooking();
 
   return (
-    <Card className="space-y-2">
+    <Card className="space-y-2 bg-background! p-5! shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-bold">{booking.resource.name}</h3>
-        <span className="rounded-full border px-3 text-sm">{t.status[booking.status]}</span>
+        <span className={`rounded-full px-3 text-sm font-medium ${statusStyles[booking.status]}`}>
+          {t.status[booking.status]}
+        </span>
       </div>
       <p>
         {formatDate(booking.starts_at, booking.timezone)}, {formatTime(booking.starts_at, booking.timezone)} -{' '}
@@ -88,7 +79,7 @@ function Item({ booking, active }: { booking: Booking; active: boolean }) {
       </p>
       {cancel.error && <Notice tone="error">{cancel.error.message}</Notice>}
       {active && mode === 'view' && (
-        <div className="flex flex-wrap gap-2">
+        <div className="grid gap-2 sm:flex sm:flex-wrap">
           {booking.status === 'confirmed' && (
             <RescheduleButton resourceId={booking.resource.id} onClick={() => setMode('reschedule')} />
           )}
@@ -99,7 +90,7 @@ function Item({ booking, active }: { booking: Booking; active: boolean }) {
             {t.booking.calendar}
           </Button>
           <Link
-            className="inline-flex min-h-11 items-center px-2 underline"
+            className="inline-flex min-h-11 items-center justify-center px-2 underline"
             href={`/ressources/${booking.resource.id}`}
           >
             {booking.resource.name}

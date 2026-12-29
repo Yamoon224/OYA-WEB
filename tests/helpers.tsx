@@ -73,6 +73,7 @@ export const resource = {
     phone: null,
   },
   photos: [{ id: 1, url: 'http://localhost:8000/storage/a.webp' }],
+  views: [],
 };
 
 const inDays = (days: number, hour: number) => {

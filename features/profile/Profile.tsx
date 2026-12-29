@@ -41,8 +41,14 @@ function Identity({ user }: { user: User }) {
         }}
       >
         <p className="text-muted">{user.email}</p>
-        <Field label={t.auth.name} name="name" required defaultValue={user.name} />
-        <Field label={t.auth.phone} name="phone" type="tel" defaultValue={user.phone ?? ''} />
+        <Field label={t.auth.name} name="name" placeholder={t.placeholders.name} required defaultValue={user.name} />
+        <Field
+          label={t.auth.phone}
+          name="phone"
+          type="tel"
+          placeholder={t.placeholders.phone}
+          defaultValue={user.phone ?? ''}
+        />
         <label className="flex min-h-11 items-center gap-3">
           <input type="checkbox" name="consent" className="size-5" defaultChecked={user.marketing_consent} />
           {t.auth.consent}
@@ -75,12 +81,20 @@ function Password() {
         }}
       >
         <h2 className="font-bold">{t.profile.security}</h2>
-        <Field label={t.auth.currentPassword} name="current" type="password" autoComplete="current-password" required />
+        <Field
+          label={t.auth.currentPassword}
+          name="current"
+          type="password"
+          autoComplete="current-password"
+          placeholder={t.placeholders.password}
+          required
+        />
         <Field
           label={t.auth.newPassword}
           name="next"
           type="password"
           autoComplete="new-password"
+          placeholder={t.placeholders.newPassword}
           minLength={12}
           hint={t.auth.passwordHint}
           required
@@ -117,7 +131,14 @@ function Data() {
           }}
         >
           <Notice tone="error">{t.profile.deleteWarning}</Notice>
-          <Field label={t.auth.password} name="password" type="password" autoComplete="current-password" required />
+          <Field
+            label={t.auth.password}
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            placeholder={t.placeholders.password}
+            required
+          />
           {remove.error && <Notice tone="error">{remove.error.message}</Notice>}
           <div className="flex gap-2">
             <Button type="submit" variant="danger" disabled={remove.isPending}>

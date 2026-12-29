@@ -1074,6 +1074,50 @@ paths:
                 type: object
         default:
           $ref: '#/components/responses/Problem'
+  /me/favorites:
+    get:
+      operationId: listFavorites
+      summary: 'My saved resources'
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/me/favorites/{id}':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    put:
+      operationId: addFavorite
+      summary: 'Save a resource'
+      responses:
+        204:
+          description: Done
+        default:
+          $ref: '#/components/responses/Problem'
+    delete:
+      operationId: removeFavorite
+      summary: 'Remove a saved resource'
+      responses:
+        204:
+          description: Done
+        default:
+          $ref: '#/components/responses/Problem'
   /me/devices:
     post:
       operationId: registerDevice
@@ -1619,6 +1663,106 @@ paths:
           description: Done
         default:
           $ref: '#/components/responses/Problem'
+  '/resources/{id}/views/{view}':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      -
+        name: view
+        in: path
+        required: true
+        schema:
+          type: integer
+    get:
+      operationId: getResourceView
+      summary: 'Panorama or 3D model file'
+      security: []
+      responses:
+        200:
+          description: OK
+          content:
+            image/webp:
+              schema:
+                type: string
+                format: binary
+            model/gltf-binary:
+              schema:
+                type: string
+                format: binary
+        default:
+          $ref: '#/components/responses/Problem'
+  '/admin/resources/{id}/views':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      operationId: addView
+      summary: 'Upload a 360 degree panorama or a 3D model (GLB)'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - kind
+                - file
+              properties:
+                kind:
+                  type: string
+                  enum:
+                    - panorama
+                    - model
+                label:
+                  type: string
+                  maxLength: 60
+                file:
+                  type: string
+                  format: binary
+      responses:
+        201:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ResourceView'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/admin/resources/{id}/views/{view}':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      -
+        name: view
+        in: path
+        required: true
+        schema:
+          type: integer
+    delete:
+      operationId: deleteView
+      summary: 'Remove a panorama or a 3D model'
+      responses:
+        204:
+          description: Done
+        default:
+          $ref: '#/components/responses/Problem'
   '/admin/resources/{id}/schedule':
     parameters:
       -
@@ -1983,6 +2127,7 @@ components:
         - cancellation_hours
         - establishment
         - photos
+        - views
       properties:
         id:
           type: integer
@@ -2024,6 +2169,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Photo'
+        views:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResourceView'
     Slot:
       type: object
       required:
@@ -2155,6 +2304,27 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/AffectedBooking'
+    ResourceView:
+      type: object
+      required:
+        - id
+        - kind
+        - label
+        - url
+      properties:
+        id:
+          type: integer
+        kind:
+          type: string
+          enum:
+            - panorama
+            - model
+        label:
+          type:
+            - string
+            - 'null'
+        url:
+          type: string
     Photo:
       type: object
       required:

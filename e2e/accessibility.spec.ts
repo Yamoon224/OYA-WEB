@@ -24,11 +24,36 @@ async function audit(page: Page, url: string): Promise<string[]> {
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(`${colorScheme} theme`, () => {
-    test.use({ colorScheme });
+    // The theme is the user's choice, kept in a cookie, not the device setting.
+    const chosen = (name: string) => ({
+      cookies: [
+        {
+          name,
+          value: colorScheme,
+          domain: 'localhost',
+          path: '/',
+          expires: -1,
+          httpOnly: false,
+          secure: false,
+          sameSite: 'Lax' as const,
+        },
+      ],
+      origins: [],
+    });
+    test.use({ storageState: chosen('theme') });
 
     test('public and client pages have no detectable violation', async ({ page }) => {
       const found: string[] = [];
-      for (const url of ['/', '/ressources', '/connexion', '/inscription', '/mentions-legales', '/confidentialite']) {
+      for (const url of [
+        '/',
+        '/ressources',
+        '/connexion',
+        '/inscription',
+        '/mentions-legales',
+        '/confidentialite',
+        '/cgu',
+        '/cookies',
+      ]) {
         found.push(...(await audit(page, url)));
       }
       await page.goto('/ressources');
@@ -43,7 +68,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     });
 
     test('backoffice pages have no detectable violation', async ({ browser }) => {
-      const staff = await (await browser.newContext({ colorScheme })).newPage();
+      const staff = await (await browser.newContext({ storageState: chosen('backoffice_theme') })).newPage();
       const found = await audit(staff, `${backoffice}/connexion`);
       await signIn(staff, `${backoffice}/connexion`, 'admin@example.com');
       const pages = [

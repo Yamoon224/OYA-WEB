@@ -11,7 +11,7 @@ test('a client books a slot, reception confirms it, the client sees it confirmed
   const staff = await (await browser.newContext()).newPage();
   await staff.goto(`${backoffice}/connexion`);
   await staff.getByLabel('Adresse e-mail').fill('agent@example.com');
-  await staff.getByLabel('Mot de passe').fill(password);
+  await staff.getByLabel('Mot de passe', { exact: true }).fill(password);
   await staff.getByRole('button', { name: 'Se connecter' }).click();
   await expect(staff.getByRole('heading', { name: /En attente de confirmation/ })).toBeVisible();
   await expect(staff.getByText('Temps réel actif')).toBeVisible();
@@ -30,7 +30,7 @@ test('a client books a slot, reception confirms it, the client sees it confirmed
 
   await page.getByRole('link', { name: 'Se connecter' }).click();
   await page.getByLabel('Adresse e-mail').fill('client@example.com');
-  await page.getByLabel('Mot de passe').fill(password);
+  await page.getByLabel('Mot de passe', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Se connecter' }).click();
 
   await page.getByRole('button', { name: 'Continuer' }).click();

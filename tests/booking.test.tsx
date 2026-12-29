@@ -149,7 +149,7 @@ describe('my bookings', () => {
     const { user } = open(<MyBookings />);
 
     const nav = await screen.findByRole('navigation');
-    await user.click(within(nav).getByRole('button', { name: 'Jours suivants' }));
-    expect(await screen.findByText('2 / 3')).toBeVisible();
+    await user.click(within(nav).getByRole('button', { name: 'Page suivante' }));
+    expect(await screen.findByText('Page 2 sur 3')).toBeVisible();
   });
 });
