@@ -82,6 +82,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         'etablissements',
         'utilisateurs',
         'audit',
+        'avis',
         'parametres',
       ];
       for (const path of pages) found.push(...(await audit(staff, `${backoffice}/${path}`)));

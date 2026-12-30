@@ -2318,6 +2318,41 @@ paths:
           description: Deleted
         default:
           $ref: '#/components/responses/Problem'
+  /admin/reviews:
+    get:
+      summary: 'Reviews of the resources I manage, latest first'
+      parameters:
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: per_page, in: query, schema: { type: string }, description: 'A number, or all' }
+        - { name: sort, in: query, schema: { type: string, enum: [created_at, rating, resource_name, author] } }
+        - { name: dir, in: query, schema: { type: string, enum: [asc, desc] } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminReview'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/admin/reviews/{id}':
+    delete:
+      summary: 'Remove a review'
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204':
+          description: Removed
+        default:
+          $ref: '#/components/responses/Problem'
 components:
   securitySchemes:
     bearer:
@@ -2403,6 +2438,17 @@ components:
         token:
           type: string
           description: 'Mobile only. Browsers get a session cookie.'
+    AdminReview:
+      type: object
+      required: [id, resource_id, resource_name, author, rating, comment, created_at]
+      properties:
+        id: { type: string, format: uuid }
+        resource_id: { type: string, format: uuid }
+        resource_name: { type: string }
+        author: { type: string }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        comment: { type: string }
+        created_at: { type: string, format: date-time }
     Review:
       type: object
       required: [id, author, rating, comment, created_at]
