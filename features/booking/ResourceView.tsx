@@ -14,6 +14,7 @@ import { ShareButton } from '@/features/favorites/ShareButton';
 import { DaySlotPicker } from '@/features/catalog/SlotPicker';
 import { TypeBadge } from '@/features/catalog/TypeBadge';
 import { saveDraft } from './draft';
+import { RatingSummary, Reviews } from '@/features/reviews/Reviews';
 import { Gallery } from './Gallery';
 import { Immersive } from './Immersive';
 
@@ -98,6 +99,7 @@ function Details({ resource }: { resource: Resource }) {
               <FavoriteButton resource={resource} />
             </div>
           </div>
+          <RatingSummary resourceId={resource.id} />
         </header>
         <Gallery resource={resource} />
         <Immersive resource={resource} />
@@ -163,6 +165,7 @@ function Details({ resource }: { resource: Resource }) {
               {establishment.email && <p>{establishment.email}</p>}
             </section>
           )}
+          <Reviews resourceId={resource.id} />
         </div>
         <BookingBar price={formatPrice(resource.price)} unit={unit} />
         <div id="reservation" className="scroll-mt-24 lg:sticky lg:top-24">

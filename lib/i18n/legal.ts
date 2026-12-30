@@ -194,6 +194,7 @@ export const privacy: LegalDocument = {
         'Compte : nom, adresse e-mail, téléphone (facultatif), mot de passe conservé sous forme chiffrée irréversible.',
         'Réservations : ressource, dates et horaires, nombre de personnes, prix, statut et historique.',
         'Préférences : choix des notifications et des messages commerciaux.',
+        'Avis : note et commentaire que vous publiez, visibles de tous avec votre prénom, jusqu’à ce que vous les supprimiez ou fermiez votre compte.',
         'Données techniques : adresse IP et navigateur liés à votre session, journal des actions sensibles.',
         'Application mobile : identifiant de l’appareil pour les notifications, si vous les acceptez.',
       ],

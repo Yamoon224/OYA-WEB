@@ -105,3 +105,9 @@ export const booking = (id: string, status = 'confirmed', days = 2) => ({
   price: { amount: 15000, currency: 'XOF' },
   cancellation_hours: 24,
 });
+
+export const noReviews = {
+  data: [],
+  summary: { count: 0, average: null, distribution: [0, 0, 0, 0, 0] },
+  meta: { page: 1, per_page: 6, total: 0 },
+};
