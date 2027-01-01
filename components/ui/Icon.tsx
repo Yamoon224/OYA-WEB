@@ -32,6 +32,7 @@ const paths = {
   refresh: 'M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5',
   mail: 'M3 6h18v12H3zM3 7l9 7 9-7',
   home: 'M3 11l9-8 9 8M5 9.5V21h5v-6h4v6h5V9.5',
+  taxi: 'M5 17h14v-5l-2-5H7l-2 5zM5 12h14M9 4h6v3H9zM7 17v2M17 17v2M8 14.500h1M15 14.500h1',
   search: 'M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14ZM20 20l-4-4',
   calendar: 'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M9 15l2 2 4-4',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0',

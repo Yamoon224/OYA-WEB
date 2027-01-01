@@ -83,6 +83,7 @@ export function Shell({ children, dark = false }: { children: ReactNode; dark?: 
           <div className="fixed inset-x-0 bottom-0 flex justify-around border-t border-muted/20 bg-background pb-[env(safe-area-inset-bottom)] md:static md:mr-auto md:justify-center md:gap-6 md:border-0 md:bg-transparent md:pb-0">
             {tab('/', t.nav.home, 'home')}
             {tab('/ressources', t.nav.search, 'search')}
+            {tab('/transport', t.nav.taxi, 'taxi')}
             {user.data && tab('/mes-reservations', t.nav.bookings, 'calendar')}
             {user.data && tab('/mes-favoris', t.favorites.tab, 'heart')}
           </div>
