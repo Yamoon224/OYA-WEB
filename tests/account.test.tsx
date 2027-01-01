@@ -20,7 +20,7 @@ describe('signing in and up', () => {
     await user.type(screen.getByLabelText('Mot de passe'), 'secret');
     await user.click(screen.getByRole('button', { name: 'Se connecter' }));
 
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/mes-reservations'));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/mes-reservations'));
   });
 
   it('shows the message of a refused sign-in', async () => {
@@ -47,7 +47,7 @@ describe('signing in and up', () => {
     await user.type(screen.getByLabelText(/^Mot de passe/), '-mais-plus-long');
     await user.click(screen.getByRole('button', { name: 'Créer un compte' }));
 
-    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/reserver'));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/reserver'));
     expect(sent.find((r) => r.path === '/auth/register')?.body).toMatchObject({ marketing_consent: false });
   });
 

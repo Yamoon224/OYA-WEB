@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
-export default async function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children, modal }: { children: ReactNode; modal: ReactNode }) {
   // Reading the headers renders pages on demand, which the CSP nonce requires.
   await headers();
   const dark = (await cookies()).get('theme')?.value === 'dark';
@@ -33,6 +33,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body>
         <Providers>
           <Shell dark={dark}>{children}</Shell>
+          {modal}
         </Providers>
       </body>
     </html>

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { t } from '@/lib/i18n';
+import { FullPageForm } from './AuthLink';
 
 /** The sign-in pages: a picture and the reasons to have an account, beside the form. */
 export function AuthLayout({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
@@ -30,7 +31,7 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
           <h1 className="text-3xl font-bold">{title}</h1>
           <p className="mt-1 text-muted">{subtitle}</p>
         </div>
-        {children}
+        <FullPageForm>{children}</FullPageForm>
       </div>
     </div>
   );

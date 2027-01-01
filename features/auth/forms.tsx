@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { Button, Field, Notice } from '@/components/ui';
 import { Icon } from '@/components/ui/Icon';
 import { t } from '@/lib/i18n';
+import { AuthLink } from './AuthLink';
 import { safeReturnPath, useForgotPassword, useLogin, useRegister, useResetPassword } from './hooks';
 
 const email = z.email(t.auth.invalidEmail);
@@ -27,7 +28,7 @@ export function LoginForm() {
       noValidate
       className="space-y-4"
       onSubmit={form.handleSubmit((values) =>
-        login.mutate(values, { onSuccess: () => router.push(safeReturnPath(back)) }),
+        login.mutate(values, { onSuccess: () => router.replace(safeReturnPath(back)) }),
       )}
     >
       {login.error && <Notice tone="error">{login.error.message}</Notice>}
@@ -52,18 +53,13 @@ export function LoginForm() {
         {t.auth.login}
       </Button>
       <p>
-        <Link className="font-bold text-accent" href="/mot-de-passe-oublie">
-          {t.auth.forgot}
-        </Link>
+        <AuthLink href="/mot-de-passe-oublie">{t.auth.forgot}</AuthLink>
       </p>
       <p>
         {t.auth.noAccount}{' '}
-        <Link
-          className="font-bold text-accent"
-          href={back ? `/inscription?retour=${encodeURIComponent(back)}` : '/inscription'}
-        >
+        <AuthLink replace href={back ? `/inscription?retour=${encodeURIComponent(back)}` : '/inscription'}>
           {t.auth.register}
-        </Link>
+        </AuthLink>
       </p>
     </form>
   );
@@ -92,7 +88,7 @@ export function RegisterForm() {
       noValidate
       className="space-y-4"
       onSubmit={form.handleSubmit((values) =>
-        register.mutate(values, { onSuccess: () => router.push(safeReturnPath(back)) }),
+        register.mutate(values, { onSuccess: () => router.replace(safeReturnPath(back)) }),
       )}
     >
       {register.error && <Notice tone="error">{register.error.message}</Notice>}
@@ -137,12 +133,9 @@ export function RegisterForm() {
       </Button>
       <p>
         {t.auth.hasAccount}{' '}
-        <Link
-          className="font-bold text-accent"
-          href={back ? `/connexion?retour=${encodeURIComponent(back)}` : '/connexion'}
-        >
+        <AuthLink replace href={back ? `/connexion?retour=${encodeURIComponent(back)}` : '/connexion'}>
           {t.auth.login}
-        </Link>
+        </AuthLink>
       </p>
     </form>
   );
