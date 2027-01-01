@@ -504,6 +504,171 @@ paths:
                     $ref: '#/components/schemas/Booking'
         default:
           $ref: '#/components/responses/Problem'
+  /guest/bookings:
+    post:
+      operationId: createGuestBooking
+      summary: 'Book without an account'
+      security: []
+      parameters:
+        -
+          name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            maxLength: 100
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - resource_id
+                - party_size
+                - customer_name
+                - customer_email
+                - customer_phone
+              properties:
+                resource_id:
+                  type: string
+                  format: uuid
+                party_size:
+                  type: integer
+                starts_at:
+                  type:
+                    - string
+                    - 'null'
+                  format: date-time
+                start_date:
+                  type:
+                    - string
+                    - 'null'
+                  format: date
+                end_date:
+                  type:
+                    - string
+                    - 'null'
+                  format: date
+                customer_name:
+                  type: string
+                  maxLength: 80
+                customer_email:
+                  type: string
+                  format: email
+                customer_phone:
+                  type: string
+                  maxLength: 30
+      responses:
+        201:
+          description: 'Created, with the secret that manages this booking'
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - access_token
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Booking'
+                  access_token:
+                    type: string
+        200:
+          description: 'Replay of the same key'
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                  - access_token
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Booking'
+                  access_token:
+                    type: string
+        409:
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/guest/bookings/{id}':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      -
+        name: X-Booking-Token
+        in: header
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getGuestBooking
+      summary: 'A booking made without an account'
+      security: []
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Booking'
+        default:
+          $ref: '#/components/responses/Problem'
+  '/guest/bookings/{id}/cancel':
+    parameters:
+      -
+        name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      -
+        name: X-Booking-Token
+        in: header
+        required: true
+        schema:
+          type: string
+    post:
+      operationId: cancelGuestBooking
+      summary: 'Cancel a booking made without an account, before the deadline'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: []
+              properties:
+                reason:
+                  type: string
+                  maxLength: 500
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Booking'
+        default:
+          $ref: '#/components/responses/Problem'
   /admin/bookings:
     get:
       operationId: adminListBookings

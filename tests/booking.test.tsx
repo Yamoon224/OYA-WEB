@@ -18,7 +18,7 @@ const draft = () =>
   });
 
 describe('booking tunnel', () => {
-  it('asks a visitor to sign in and keeps the selection', async () => {
+  it('offers a visitor to sign in and keeps the selection', async () => {
     draft();
     answer('get', '/me', { title: 'Connexion requise', code: 'unauthenticated' }, 401);
     open(<Tunnel />);
@@ -28,6 +28,24 @@ describe('booking tunnel', () => {
       '/connexion?retour=/reserver',
     );
     expect(loadDraft()).not.toBeNull();
+  });
+
+  it('books without an account and opens the booking with its secret', async () => {
+    draft();
+    const key = loadDraft()?.key;
+    answer('get', '/me', { title: 'Connexion requise', code: 'unauthenticated' }, 401);
+    answer('post', '/guest/bookings', { data: booking('8'), access_token: 'secret' }, 201);
+    const { user } = open(<Tunnel />);
+
+    await user.type(await screen.findByLabelText('Nom complet'), 'Awa Koné');
+    await user.type(screen.getByLabelText('Adresse e-mail'), 'awa@example.com');
+    await user.type(screen.getByLabelText('Téléphone'), '+225 07 00 00 00 00');
+    await user.click(screen.getByRole('button', { name: 'Réserver sans compte' }));
+
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/reserver/confirmation/8#cle=secret'));
+    const request = sent.find((r) => r.method === 'POST' && r.path === '/guest/bookings');
+    expect(request?.headers.get('Idempotency-Key')).toBe(key);
+    expect(request?.body).toMatchObject({ customer_email: 'awa@example.com' });
   });
 
   it('books with an idempotency key after the summary', async () => {
@@ -87,6 +105,25 @@ describe('booking tunnel', () => {
     expect(await screen.findByRole('heading', { name: 'Votre demande est envoyée' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Ajouter à mon agenda' }));
     expect(click).toHaveBeenCalled();
+  });
+});
+
+describe('a booking made without an account', () => {
+  it('is read with the secret of the link and cancelled after confirmation', async () => {
+    window.location.hash = '#cle=secret';
+    answer('get', '/guest/bookings/8', { data: booking('8') });
+    answer('post', '/guest/bookings/8/cancel', { data: booking('8', 'cancelled') });
+    const { user } = open(<Confirmation id="8" />);
+
+    await user.click(await screen.findByRole('button', { name: 'Annuler la réservation' }));
+    expect(sent.some((r) => r.path.endsWith('/cancel'))).toBe(false);
+    answer('get', '/guest/bookings/8', { data: booking('8', 'cancelled') });
+    await user.click(screen.getByRole('button', { name: 'Annuler la réservation' }));
+
+    expect(await screen.findByRole('heading', { name: 'Annulée' })).toBeVisible();
+    expect(sent.find((r) => r.path === '/guest/bookings/8/cancel')?.headers.get('X-Booking-Token')).toBe('secret');
+    expect(screen.queryByRole('link', { name: 'Voir mes réservations' })).toBeNull();
+    window.location.hash = '';
   });
 });
 

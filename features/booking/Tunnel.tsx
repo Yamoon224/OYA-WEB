@@ -10,7 +10,9 @@ import { t } from '@/lib/i18n';
 import { useResendVerification, useUser } from '@/features/auth/hooks';
 import { useAvailability } from '@/features/catalog/hooks';
 import { clearDraft, loadDraft, saveDraft, type Draft } from './draft';
-import { useCreateBooking } from './hooks';
+import { saveGuestToken } from './guest';
+import { GuestForm } from './GuestForm';
+import { useCreateBooking, useCreateGuestBooking, type Contact } from './hooks';
 
 const nothing = () => () => {};
 
@@ -30,6 +32,7 @@ function Steps() {
   const [step, setStep] = useState<2 | 3>(2);
   const user = useUser();
   const create = useCreateBooking();
+  const guest = useCreateGuestBooking();
   const resend = useResendVerification();
 
   if (!draft) {
@@ -44,7 +47,8 @@ function Steps() {
   }
   if (user.isPending) return <Loading />;
 
-  const taken = create.error instanceof ApiError && create.error.code === 'slot_unavailable';
+  const error = create.error ?? guest.error;
+  const taken = error instanceof ApiError && error.code === 'slot_unavailable';
   const submit = () =>
     create.mutate(draft, {
       onSuccess: (booking) => {
@@ -52,6 +56,17 @@ function Steps() {
         router.push(`/reserver/confirmation/${booking.id}`);
       },
     });
+  const submitAsGuest = (contact: Contact) =>
+    guest.mutate(
+      { draft, contact },
+      {
+        onSuccess: ({ data, access_token }) => {
+          clearDraft();
+          saveGuestToken(data.id, access_token);
+          router.push(`/reserver/confirmation/${data.id}#cle=${access_token}`);
+        },
+      },
+    );
 
   return (
     <div className="mx-auto max-w-lg space-y-4">
@@ -74,32 +89,12 @@ function Steps() {
         <p>
           {t.booking.partySize} : {draft.partySize}
         </p>
-        {step === 3 && (
+        {(step === 3 || !user.data) && (
           <p>
             {t.booking.price} : {formatPrice(draft.price)} ({t.booking.payment})
           </p>
         )}
       </Card>
-
-      {!user.data && (
-        <>
-          <Notice>{t.booking.loginRequired}</Notice>
-          <div className="flex gap-2">
-            <Link
-              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-md bg-primary text-on-primary"
-              href="/connexion?retour=/reserver"
-            >
-              {t.auth.login}
-            </Link>
-            <Link
-              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-md border"
-              href="/inscription?retour=/reserver"
-            >
-              {t.auth.register}
-            </Link>
-          </div>
-        </>
-      )}
 
       {user.data && !user.data.email_verified && (
         <Notice>
@@ -117,7 +112,7 @@ function Steps() {
         </Notice>
       )}
 
-      {create.error && <Notice tone="error">{create.error.message}</Notice>}
+      {error && <Notice tone="error">{error.message}</Notice>}
       {taken && (
         <Alternatives
           draft={draft}
@@ -125,8 +120,30 @@ function Steps() {
             saveDraft(next);
             setDraft(loadDraft());
             create.reset();
+            guest.reset();
           }}
         />
+      )}
+
+      {!user.data && (
+        <>
+          <GuestForm pending={guest.isPending} disabled={taken} error={guest.error} onSubmit={submitAsGuest} />
+          <p className="text-center text-sm text-muted">{t.booking.orAccount}</p>
+          <div className="flex gap-2">
+            <Link
+              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-md border"
+              href="/connexion?retour=/reserver"
+            >
+              {t.auth.login}
+            </Link>
+            <Link
+              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-md border"
+              href="/inscription?retour=/reserver"
+            >
+              {t.auth.register}
+            </Link>
+          </div>
+        </>
       )}
 
       {user.data?.email_verified && (
